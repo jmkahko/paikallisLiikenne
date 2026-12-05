@@ -12,6 +12,14 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
 ## [Ei julkaistu]
 
 ### Lisätty
+- Kartalta valitun pysäkin seuraavat lähdöt: pysäkin ponnahdusikkunassa
+  näkyvät nyt "Lisää pysäkki" -painikkeen lisäksi pysäkin seuraavat lähdöt
+  (määrä "Näytettävät lähdöt" -valinnan mukaan). Lähdöt päivittyvät 30
+  sekunnin välein, kun ikkuna on auki, ja lähtöriviä klikkaamalla avautuu
+  vuoronäkymä kuten pysäkkikortilla. Kartan ponnahdusikkunat noudattavat nyt
+  sovelluksen tummaa ja vaaleaa teemaa. Uudet tekstit (`stopMap.loading`,
+  `stopMap.empty`) on lisätty `db/02-texts-fi.sql`- ja `db/03-texts-en.sql`
+  -tiedostoihin, jotka ajetaan web-hotellin kantaan uudelleen. ([#27])
 - Käyttöliittymän tekstit haetaan MySQL-tietokannasta (`api/texts.php`), mikä
   mahdollistaa tekstien muokkaamisen ilman uutta käännöstä ja useamman kielen.
   Kielet ovat tietokantarivejä: uuden kielen voi lisätä ilman koodimuutoksia,
@@ -166,5 +174,6 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
 [#19]: https://github.com/jmkahko/paikallisLiikenne/issues/19
 [#24]: https://github.com/jmkahko/paikallisLiikenne/issues/24
 [#25]: https://github.com/jmkahko/paikallisLiikenne/issues/25
+[#27]: https://github.com/jmkahko/paikallisLiikenne/issues/27
 [#28]: https://github.com/jmkahko/paikallisLiikenne/issues/28
 [#29]: https://github.com/jmkahko/paikallisLiikenne/issues/29

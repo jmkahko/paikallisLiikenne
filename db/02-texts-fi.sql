@@ -103,14 +103,18 @@ INSERT INTO ui_text_key (text_group, text_key, note) VALUES
   ('stopMap', 'zoomHint', 'Kartan yläpuolella, kun kartta on liian kaukana'),
   ('stopMap', 'add',      'Pysäkin ponnahdusikkunan painike'),
   ('stopMap', 'added',    'Painike, kun pysäkki on jo listalla'),
-  ('stopMap', 'full',     'Painike, kun pysäkkejä on enimmäismäärä')
+  ('stopMap', 'full',     'Painike, kun pysäkkejä on enimmäismäärä'),
+  ('stopMap', 'loading',  'Ponnahdusikkunassa, kun pysäkin lähtöjä haetaan'),
+  ('stopMap', 'empty',    'Ponnahdusikkunassa, kun pysäkiltä ei ole lähtöjä')
 ON DUPLICATE KEY UPDATE note = VALUES(note);
 
 INSERT INTO ui_text (lang, text_group, text_key, value) VALUES
   ('fi', 'stopMap', 'zoomHint', 'Zoomaa lähemmäs nähdäksesi pysäkit.'),
   ('fi', 'stopMap', 'add',      'Lisää pysäkki'),
   ('fi', 'stopMap', 'added',    'Jo lisätty'),
-  ('fi', 'stopMap', 'full',     'Lista täynnä')
+  ('fi', 'stopMap', 'full',     'Lista täynnä'),
+  ('fi', 'stopMap', 'loading',  'Haetaan lähtöjä…'),
+  ('fi', 'stopMap', 'empty',    'Ei tulevia lähtöjä lähitunteina.')
 ON DUPLICATE KEY UPDATE value = VALUES(value);
 
 -- --- stopCard: Pysäkkikortti ja lähdöt --------------------------------------

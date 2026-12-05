@@ -1131,6 +1131,25 @@ a {
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
 }
 
+/* Leafletin ikkunat (pysäkki- ja vuorokartta) sovelluksen väreillä: lähtörivien
+   teksti (--text) erottuu näin myös tummassa teemassa. .leaflet-container-
+   etuliite voittaa leaflet.css:n säännöt tuontijärjestyksestä riippumatta. */
+.leaflet-container .leaflet-popup-content-wrapper,
+.leaflet-container .leaflet-popup-tip {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button {
+  color: var(--text-dim);
+}
+
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button:hover,
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button:focus {
+  color: var(--text);
+}
+
 .stop-popup__you {
   font-size: 0.8rem;
   font-weight: 600;
@@ -1149,8 +1168,29 @@ a {
 }
 
 .stop-popup__code {
-  color: #555;
+  color: var(--text-dim);
   font-size: 0.85rem;
+}
+
+/* Lähdöt kartan pysäkki-ikkunassa: tiiviimmät rivit kuin kortilla. */
+.stop-popup__departures {
+  margin: 0 -0.4rem;
+}
+
+.stop-popup__departures .departure {
+  gap: 0.5rem;
+  padding: 0.4rem;
+}
+
+/* .stop-popup-etuliite voittaa Leafletin `.leaflet-popup-content p` -marginaalin. */
+.stop-popup .stop-popup__status {
+  margin: 0.2rem 0;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.stop-popup .stop-popup__status--error {
+  color: var(--danger);
 }
 
 .stop-popup__add {
