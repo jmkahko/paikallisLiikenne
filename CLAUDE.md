@@ -103,7 +103,8 @@ Riippuvuudet näkyvät `package.json`:ssa. Pidä riippuvuusmäärä minimissä �
     │   └── useTrip.js           # Pollaa vuoron reittiä ja pysäkkiaikoja (30 s), näkyvyystietoinen
     └── components/
         ├── StopSearch.jsx     # Pysäkkihaku (debounce 350 ms)
-        ├── StopMap.jsx        # Pysäkkien valinta kartalta (Leaflet + OSM-laatat)
+        ├── StopMap.jsx        # Pysäkkien valinta kartalta (Leaflet + OSM-laatat), ikkunassa seuraavat lähdöt
+        ├── DepartureList.jsx  # Lähtörivit (linja, määränpää, min-laskuri), StopCard + StopMap
         ├── TripModal.jsx      # Vuoronäkymä (aikataulurivi tai jaettu linkki → modaali): yhteenveto, Jaa, välilehdet
         ├── TripMap.jsx        # Vuoron reittiviiva + pysäkit + arvioitu sijainti (Kartta-välilehti)
         ├── TripTimetable.jsx  # Vuoron pysäkit ja ajat, jääpoispysäkin valinta (Aikataulu-välilehti)

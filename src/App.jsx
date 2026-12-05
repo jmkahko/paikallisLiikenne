@@ -127,6 +127,7 @@ export default function App() {
             onSelect={addStop}
             selectedStopIds={selectedStopIds}
             isFull={isFull}
+            departureCount={departureCount}
           />
         )}
 

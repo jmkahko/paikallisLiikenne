@@ -59,7 +59,9 @@ INSERT INTO ui_text (lang, text_group, text_key, value) VALUES
   ('en', 'stopMap', 'zoomHint', 'Zoom in to see stops.'),
   ('en', 'stopMap', 'add',      'Add stop'),
   ('en', 'stopMap', 'added',    'Already added'),
-  ('en', 'stopMap', 'full',     'List full')
+  ('en', 'stopMap', 'full',     'List full'),
+  ('en', 'stopMap', 'loading',  'Loading departures…'),
+  ('en', 'stopMap', 'empty',    'No departures in the next few hours.')
 ON DUPLICATE KEY UPDATE value = VALUES(value);
 
 -- --- stopCard: Pysäkkikortti ja lähdöt --------------------------------------

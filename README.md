@@ -26,8 +26,11 @@ Käyttöliittymän tekstit haetaan sovelluksen omasta **MySQL-tietokannasta**.
 - Pysäkkihaku nimellä tai pysäkkikoodilla.
 - **Pysäkkien valinta kartalta** — pysäkin lisäyksessä on "Haku"- ja
   "Kartta"-välilehdet. Karttavälilehdellä (OpenStreetMap) näkyvälle alueelle
-  latautuvat pysäkit, ja pysäkin lisää klikkaamalla sen markkeria. Bussi- ja
-  raitiovaunupysäkit erottuvat väreillä.
+  latautuvat pysäkit. Markkeria klikkaamalla avautuu ikkuna, jossa näkyvät
+  pysäkin seuraavat lähdöt ja "Lisää pysäkki" -painike — pysäkin lähtöjä voi
+  siis katsoa lisäämättä sitä omalle listalle. Lähdöt päivittyvät 30 sekunnin
+  välein, kun ikkuna on auki, ja lähtöriviä klikkaamalla avautuu vuoronäkymä.
+  Bussi- ja raitiovaunupysäkit erottuvat väreillä.
 - Jopa 6 pysäkkiä rinnakkain. Pysäkit tallennetaan selaimeen.
 - Seuraavat lähdöt per pysäkki: linja, määränpää, lähtöaika ja "min"-laskuri.
   Näytettävien lähtöjen määrän (1–5) voi valita itse — kätevää kapealla
@@ -90,8 +93,8 @@ Käyttöliittymän tekstit haetaan sovelluksen omasta **MySQL-tietokannasta**.
    tai pysäkkikoodilla (esim. `0501`) ja klikkaa hakutulosta. Hakuun
    tarvitaan vähintään 2 merkkiä.
 2. **Kartta-välilehdellä** selaa karttaa: zoomaa lähemmäs, niin näkyvälle
-   alueelle ilmestyvät pysäkit, ja lisää pysäkki klikkaamalla markkeria →
-   "Lisää pysäkki".
+   alueelle ilmestyvät pysäkit. Markkeria klikkaamalla näet pysäkin
+   seuraavat lähdöt, ja "Lisää pysäkki" lisää sen omalle listalle.
 3. Lisätty pysäkki ilmestyy alas omaan korttiin.
 4. Korttien painikkeilla voit järjestää (↑/↓), päivittää (↻) tai poistaa (✕).
 5. Kun olet lisännyt 6 pysäkkiä, lisäys lukkiutuu kunnes poistat jonkin.
@@ -466,7 +469,8 @@ vikailmoitus "Palvelu ei ole juuri nyt käytettävissä" ja sen alla tarkempi sy
   vastaa. Devissä Vite ohjaa `/api/texts.php`:n Docker-containerille.
 - Tila pidetään `useState`/`useLocalStorage`-hookkien kanssa, ei reduxia.
 - Lähdöt päivitetään `setInterval`-ajastimella 30 s välein
-  (`useDepartures`-hook), avoin vuoronäkymä 30 s välein (`useTrip`) ja
+  (`useDepartures`-hook; kartalla vain auki olevan pysäkki-ikkunan pysäkki),
+  avoin vuoronäkymä 30 s välein (`useTrip`) ja
   häiriötiedotteet 60 s välein valitulla kielellä (`useAlerts`). Kaikki pysähtyvät
   `visibilitychange`-tapahtumaan, kun välilehti on piilossa.
 - Vuoron pysäkkiajat haetaan tietylle palvelupäivälle

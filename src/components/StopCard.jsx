@@ -1,24 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useDepartures } from '../hooks/useDepartures.js'
 import TripModal from './TripModal.jsx'
+import DepartureList from './DepartureList.jsx'
+import { formatClock } from './tripProgress.js'
 import { useLanguage, useText } from '../i18n/texts.jsx'
 
 // Kulkumuodot, joille on teksti tietokannassa (common.mode.*).
 const MODES = ['bus', 'tram', 'rail', 'ferry', 'subway']
-
-function formatRelative(date, now, t) {
-  const diffMs = date.getTime() - now.getTime()
-  const minutes = Math.round(diffMs / 60000)
-  if (minutes <= 0) return t('stopCard.now')
-  if (minutes < 60) return t('stopCard.minutes', [minutes])
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  return m === 0 ? t('stopCard.hours', [h]) : t('stopCard.hoursMinutes', [h, m])
-}
-
-function formatClock(date, locale) {
-  return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
-}
 
 export default function StopCard({ stop, departureCount = 5, onRemove, onMove, isFirst, isLast }) {
   const t = useText()
@@ -28,14 +16,7 @@ export default function StopCard({ stop, departureCount = 5, onRemove, onMove, i
     30_000,
     departureCount
   )
-  const [now, setNow] = useState(() => new Date())
   const [activeTrip, setActiveTrip] = useState(null)
-
-  // Päivitä "min"-laskuri sekunnin välein, jotta luvut juoksevat sujuvasti.
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000)
-    return () => clearInterval(id)
-  }, [])
 
   const departures = data?.departures ?? []
   const mode = (data?.stop?.vehicleMode || stop.vehicleMode || 'BUS').toUpperCase()
@@ -107,50 +88,7 @@ export default function StopCard({ stop, departureCount = 5, onRemove, onMove, i
           <p className="stop-card__empty">{t('stopCard.empty')}</p>
         )}
         {departures.length > 0 && (
-          <ul className="departures">
-            {departures.map((d, i) => {
-              const headsign = d.headsign || d.routeLongName
-              const inner = (
-                <>
-                  <span className={`route-badge route-${d.mode.toLowerCase()}`}>
-                    {d.routeShortName || '?'}
-                  </span>
-                  <span className="departure__headsign">{headsign}</span>
-                  <span className="departure__times">
-                    <span className="departure__rel">{formatRelative(d.time, now, t)}</span>
-                    <span className="departure__clock">
-                      {formatClock(d.time, locale)}
-                      {d.realtime && <span className="rt-dot" title={t('common.realtime')} />}
-                    </span>
-                  </span>
-                </>
-              )
-              return (
-                <li key={`${d.tripId}-${i}`} className="departure-row">
-                  {d.tripId ? (
-                    <button
-                      type="button"
-                      className="departure departure--clickable"
-                      onClick={() =>
-                        setActiveTrip({
-                          tripId: d.tripId,
-                          date: d.serviceDate,
-                          routeShortName: d.routeShortName,
-                          headsign,
-                          mode: d.mode
-                        })
-                      }
-                      title={t('stopCard.showTrip')}
-                    >
-                      {inner}
-                    </button>
-                  ) : (
-                    <div className="departure">{inner}</div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
+          <DepartureList departures={departures} onSelectTrip={setActiveTrip} />
         )}
       </div>
 
@@ -158,7 +96,7 @@ export default function StopCard({ stop, departureCount = 5, onRemove, onMove, i
         {loading && <span className="stop-card__loading">{t('stopCard.updating')}</span>}
         {!loading && lastUpdated && (
           <span className="stop-card__updated">
-            {t('stopCard.updated', [formatClock(lastUpdated, locale)])}
+            {t('stopCard.updated', [formatClock(lastUpdated.getTime(), locale)])}
           </span>
         )}
       </footer>
