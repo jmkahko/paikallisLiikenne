@@ -11,6 +11,8 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
 
 ## [Ei julkaistu]
 
+## [1.5.0] - 2026-12-05
+
 ### Lisätty
 - Tumma ja vaalea teema: sovellus seuraa oletuksena laitteen teemaa, myös kun
   asetus vaihtuu sivun ollessa auki. Otsikkorivin teemavalinnasta (laitteen
@@ -172,7 +174,8 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
 - Tietosuojailmoitus-banneri ja vaalea/tumma teema järjestelmäasetuksen mukaan.
 - Docker-pohjainen web-hotellisimulaatio (`docker compose up`).
 
-[Ei julkaistu]: https://github.com/jmkahko/paikallisLiikenne/compare/v1.4...HEAD
+[Ei julkaistu]: https://github.com/jmkahko/paikallisLiikenne/compare/v1.5...HEAD
+[1.5.0]: https://github.com/jmkahko/paikallisLiikenne/compare/v1.4...v1.5
 [1.4.0]: https://github.com/jmkahko/paikallisLiikenne/compare/v1.3...v1.4
 [1.3.0]: https://github.com/jmkahko/paikallisLiikenne/compare/v1.2...v1.3
 [1.2.0]: https://github.com/jmkahko/paikallisLiikenne/compare/v1.1...v1.2
