@@ -32,10 +32,14 @@ return [
 
     // MySQL-tietokanta käyttöliittymän teksteille (api/texts.php).
     // Luo tietokanta ja käyttäjä hostingin hallintapaneelissa ja tuo
-    // db/01-schema.sql ja db/02-texts-fi.sql phpMyAdminilla. Käyttäjälle
-    // riittää SELECT-oikeus. Palvelin on web-hotellissa yleensä 'localhost'.
+    // db/01-schema.sql, db/02-texts-fi.sql ja db/03-texts-en.sql
+    // phpMyAdminilla. Käyttäjälle riittää SELECT-oikeus. Palvelin on
+    // web-hotellissa yleensä 'localhost'.
     'db_host'     => 'localhost',
     'db_name'     => 'aseta-tietokannan-nimi',
     'db_user'     => 'aseta-kayttajatunnus',
+    // Salasanan jokainen ' kirjoitetaan muodossa \' ja jokainen \ muodossa \\
+    // (esim. ab'c\d → 'ab\'c\\d'). Muuten tiedosto rikkoutuu (HTTP 500) tai
+    // kannalle lähtee väärä salasana. Helpointa on valita salasana ilman niitä.
     'db_password' => 'aseta-salasana',
 ];

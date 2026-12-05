@@ -11,6 +11,15 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
 
 ## [Ei julkaistu]
 
+### Muutettu
+- Ohjeet varoittavat nyt tietokannan salasanan erikoismerkeistä. Hallintapaneeli
+  hyväksyy salasanan, mutta `config.php`:ssä `'`-merkki rikkoo koko tiedoston
+  (sivu näyttää pelkän `HTTP 500` -virheen) ja kenoviiva voi muuttaa
+  salasanaa. README:n julkaisuohjeessa ja `config.example.php`:ssä neuvotaan
+  escapointi (`\'`, `\\`), ja Vianetsintään on lisätty selittämätön
+  `HTTP 500`. Dockerin `.env.example` kertoo, että `$`- ja `#`-merkkejä
+  sisältävä arvo laitetaan heittomerkkeihin. ([#40])
+
 ## [1.5.0] - 2026-12-05
 
 ### Lisätty
@@ -198,3 +207,4 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
 [#29]: https://github.com/jmkahko/paikallisLiikenne/issues/29
 [#34]: https://github.com/jmkahko/paikallisLiikenne/issues/34
 [#35]: https://github.com/jmkahko/paikallisLiikenne/issues/35
+[#40]: https://github.com/jmkahko/paikallisLiikenne/issues/40

@@ -336,6 +336,15 @@ saatavilla selaimesta.
    ];
    ```
 
+   **Salasanan erikoismerkit:** arvot ovat PHP:n heittomerkkien sisällä.
+   Salasanan `'` päättää merkkijonon kesken, jolloin koko tiedosto on
+   virheellinen ja sivu näyttää pelkän `HTTP 500` -virheen. Kenoviiva `\` on
+   escape-merkki: kaksi peräkkäistä muuttuu yhdeksi (kannalle lähtee väärä
+   salasana) ja salasanan lopussa oleva rikkoo tiedoston. Kirjoita jokainen
+   `'` muodossa `\'` ja jokainen `\` muodossa `\\` (esim. salasana `ab'c\d` →
+   `'ab\'c\\d'`) tai valitse salasana ilman niitä. Hallintapaneeli hyväksyy
+   nämä merkit, joten virhe näkyy vasta sovelluksessa.
+
    Proxy etsii `config.php`:n automaattisesti ensin web-rootin yläpuolelta ja
    sitten omasta kansiostaan — `digitransit.php`:tä ei tarvitse muokata. Jos
    hosting ei salli tiedostoja web-rootin yläpuolella, voit sijoittaa
@@ -443,8 +452,9 @@ vikailmoitus "Palvelu ei ole juuri nyt käytettävissä" ja sen alla tarkempi sy
 | `HTTP 401` | Avain on väärä tai tilaus ei ole voimassa. Tarkista avain Digitransit-portaalista. |
 | Devissä `Unexpected token '<'` / `is not valid JSON` | `.env`:stä puuttuu `DIGITRANSIT_ENDPOINT`, jolloin Vite ei luo proxya ja palauttaa `digitransit.php`:n lähdekoodin JSONin sijaan. Käynnistä `npm run dev` uudelleen `.env`:n muokkauksen jälkeen. |
 | `HTTP 502: Upstream-virhe` | Palvelin ei saa yhteyttä Digitransitiin: väärä `DIGITRANSIT_ENDPOINT`, hostingin palomuuri tai Digitransitin katko. |
-| "Palvelu ei ole juuri nyt käytettävissä" + `HTTP 503: Tietokantaan ei saada yhteyttä.` | `texts.php` ei saa yhteyttä MySQL:ään: väärä `DB_HOST`/`DB_NAME`/`DB_USER`/`DB_PASSWORD` tai tietokanta on alhaalla. Tarkka syy on PHP:n virhelokissa. Dockerissa: onko `db`-container käynnissä (`docker compose ps`)? Jos muutit `.env`:n `DB_*`-arvoja, nollaa kanta (`docker compose down -v`). |
+| "Palvelu ei ole juuri nyt käytettävissä" + `HTTP 503: Tietokantaan ei saada yhteyttä.` | `texts.php` ei saa yhteyttä MySQL:ään: väärä `DB_HOST`/`DB_NAME`/`DB_USER`/`DB_PASSWORD` (myös salasanan `\\` ilman escapointia, ks. [vaihe 4](#vaiheet)) tai tietokanta on alhaalla. Tarkka syy on PHP:n virhelokissa. Dockerissa: onko `db`-container käynnissä (`docker compose ps`)? Jos muutit `.env`:n `DB_*`-arvoja, nollaa kanta (`docker compose down -v`). |
 | `HTTP 500: Palvelimelta puuttuu DB_HOST, DB_NAME tai DB_USER` | Tietokanta-asetuksia ei ole ympäristömuuttujissa eikä `config.php`:ssä. |
+| `HTTP 500` ilman tarkempaa syytä (tai `Internal Server Error`) | PHP kaatuu ennen kuin ehtii vastata. Yleisin syy on `config.php`:n syntaksivirhe: arvossa (usein salasanassa) on `'`-merkki tai rivin lopusta puuttuu pilkku, ks. [salasanan erikoismerkit](#vaiheet) vaiheessa 4. Tarkka syy on PHP:n virhelokissa (cPanelissa usein tiedosto `public_html/api/error_log`). Muita syitä: `api/config-loader.php` puuttuu palvelimelta tai PHP on vanhempi kuin 7.4. |
 | `HTTP 500: Palvelimen PHP:stä puuttuu pdo_mysql-laajennus.` | Ota `pdo_mysql` käyttöön hostingin PHP-asetuksista. Dockerissa: `docker compose up --build`. |
 | `HTTP 500: Tekstien haku tietokannasta epäonnistui` | Taulut puuttuvat: tuo `db/01-schema.sql`, `db/02-texts-fi.sql` ja `db/03-texts-en.sql`. |
 | Devissä "Palvelu ei ole juuri nyt käytettävissä" + `HTTP 404` tai `HTTP 500` | Vite ohjaa `/api/texts.php`:n Dockeriin (`localhost:8080`). Käynnistä `docker compose up --build -d` — myös vanha, ilman `--build`-valitsinta käynnistetty container voi puuttua `texts.php`:n. |
