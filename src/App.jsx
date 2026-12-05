@@ -7,6 +7,7 @@ import About from './components/About.jsx'
 import Alerts from './components/Alerts.jsx'
 import TripModal from './components/TripModal.jsx'
 import LanguageSwitch from './components/LanguageSwitch.jsx'
+import ThemeSwitch from './components/ThemeSwitch.jsx'
 import { parseTripLink, clearTripLink } from './components/tripLink.js'
 import { useLocalStorage } from './hooks/useLocalStorage.js'
 import { useAlerts } from './hooks/useAlerts.js'
@@ -81,6 +82,7 @@ export default function App() {
             <p className="app__subtitle">{t('app.subtitle', [MAX_STOPS])}</p>
           </div>
           <div className="app__header-actions">
+            <ThemeSwitch />
             <LanguageSwitch />
             <button
               className="app__about-btn"

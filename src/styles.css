@@ -1,4 +1,10 @@
+/* Teemat: tumma on oletus. Vaalea tulee käyttäjän valinnasta
+   (<html data-theme="light">) tai laitteen asetuksesta, jos käyttäjä ei ole
+   valinnut teemaa (data-theme puuttuu). Vaalean teeman muuttujat ovat siksi
+   kahdessa lohkossa — pidä ne samoina. color-scheme värittää selaimen omat
+   osat (valintalistat, vierityspalkit) teeman mukaan. */
 :root {
+  color-scheme: dark;
   --bg: #0e1726;
   --bg-soft: #15213a;
   --card: #1a2742;
@@ -19,8 +25,25 @@
   --radius: 14px;
 }
 
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4f6fb;
+  --bg-soft: #ffffff;
+  --card: #ffffff;
+  --card-2: #f0f3fa;
+  --border: #d8dff0;
+  --text: #0e1726;
+  --text-dim: #5b6685;
+  --accent-soft: rgba(59, 130, 246, 0.12);
+  --warn-bg: #fff5d9;
+  --warn-border: #c98b13;
+  --warn-text: #5a3d05;
+  --shadow: 0 4px 16px rgba(15, 30, 60, 0.08);
+}
+
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not([data-theme='dark']) {
+    color-scheme: light;
     --bg: #f4f6fb;
     --bg-soft: #ffffff;
     --card: #ffffff;
@@ -1042,6 +1065,36 @@ a {
 .lang-switch__btn--active {
   color: var(--text);
   font-weight: 700;
+}
+
+/* Teemavalinta laitteen mukaan | vaalea | tumma, kuvakkeina kuten kielivalinta */
+.theme-switch {
+  display: flex;
+  align-items: center;
+  height: 44px;
+}
+
+.theme-switch__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.theme-switch__btn:hover {
+  color: var(--text);
+}
+
+.theme-switch__btn--active {
+  color: var(--text);
+  background: var(--accent-soft);
 }
 
 /* ---- Pysäkkien valinta kartalta (StopMap, inline välilehti) ---- */

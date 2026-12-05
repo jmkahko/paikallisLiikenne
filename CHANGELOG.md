@@ -12,6 +12,15 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
 ## [Ei julkaistu]
 
 ### Lisätty
+- Tumma ja vaalea teema: sovellus seuraa oletuksena laitteen teemaa, myös kun
+  asetus vaihtuu sivun ollessa auki. Otsikkorivin teemavalinnasta (laitteen
+  mukaan | vaalea | tumma) voi valita teeman itse; valinta tallennetaan
+  selaimeen (`paikallis.theme.v1`) ja asetetaan ennen sivun piirtämistä, joten
+  väärä teema ei välähdä. Selaimen omat osat (valintalistat, vierityspalkit) ja
+  yläpalkin väri seuraavat teemaa. Uudet tekstit (`app.theme.*`) ja päivitetty
+  `about.privacy.storage` on lisätty `db/02-texts-fi.sql`- ja
+  `db/03-texts-en.sql`-tiedostoihin, jotka ajetaan web-hotellin kantaan
+  uudelleen. ([#34])
 - Kartalta valitun pysäkin seuraavat lähdöt: pysäkin ponnahdusikkunassa
   näkyvät nyt "Lisää pysäkki" -painikkeen lisäksi pysäkin seuraavat lähdöt
   (määrä "Näytettävät lähdöt" -valinnan mukaan). Lähdöt päivittyvät 30
@@ -177,3 +186,4 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
 [#27]: https://github.com/jmkahko/paikallisLiikenne/issues/27
 [#28]: https://github.com/jmkahko/paikallisLiikenne/issues/28
 [#29]: https://github.com/jmkahko/paikallisLiikenne/issues/29
+[#34]: https://github.com/jmkahko/paikallisLiikenne/issues/34
