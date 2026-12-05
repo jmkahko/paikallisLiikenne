@@ -7,14 +7,15 @@
 const ENDPOINT = '/api/texts.php'
 
 /**
- * @param {string} lang toivottu kieli (esim. 'fi'). Palvelin palauttaa
- *   suomen, jos kieli ei ole käytössä.
+ * @param {string[]} langs kielet toivejärjestyksessä (esim. ['sv', 'en']).
+ *   Palvelin valitsee ensimmäisen käytössä olevan, muuten suomen.
  * @returns {Promise<{lang: string, locale: string,
  *   languages: Array<{code: string, name: string, locale: string}>,
  *   texts: Record<string, string>}>}
  */
-export async function getTexts(lang, { signal } = {}) {
-  const res = await fetch(`${ENDPOINT}?lang=${encodeURIComponent(lang)}`, { signal })
+export async function getTexts(langs, { signal } = {}) {
+  const query = langs.map(encodeURIComponent).join(',')
+  const res = await fetch(`${ENDPOINT}?lang=${query}`, { signal })
 
   let json = null
   try {

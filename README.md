@@ -78,8 +78,11 @@ Käyttöliittymän tekstit haetaan sovelluksen omasta **MySQL-tietokannasta**.
   haetaan MySQL:stä, joten niitä voi muokata ilman uutta käännöstä ja kieliä
   voi lisätä ilman koodimuutoksia (ks. [Tekstit ja kielet](#tekstit-ja-kielet)).
   Kielinä ovat suomi ja englanti: otsikkorivin kielivalinnasta **FI | EN**
-  (valittu kieli lihavoituna) voi vaihtaa kieltä. Oletuskieli on suomi, ja
-  oma valinta muistetaan. Myös
+  (valittu kieli lihavoituna) voi vaihtaa kieltä. Ilman omaa valintaa kieli
+  valitaan selaimen kieliasetuksen mukaan: selaimen kielijärjestyksestä
+  ensimmäinen käytössä oleva kieli, muuten suomi (esim. ruotsi, englanti →
+  englanti; pelkkä ruotsi → suomi). Oma valinta muistetaan ja voittaa
+  selaimen kielen. Myös
   kellonajat ja päivämäärät muotoillaan valitun kielen mukaan, ja
   häiriötiedotteet sekä niiden "Lisätietoja"-linkit haetaan Digitransitista
   valitulla kielellä (jos Nysse ei ole kääntänyt tiedotetta, se näytetään
@@ -398,7 +401,11 @@ seuraavalla sivulatauksella.
 - **Kielet:** suomi (oletus, `db/02-texts-fi.sql`) ja englanti
   (`db/03-texts-en.sql`). Kun käytössä on useampi kieli, otsikkoriville tulee
   kielivalinta (kielikoodit vierekkäin, FI | EN). Käyttäjän oma valinta
-  tallennetaan selaimeen (`paikallis.lang.v1`). Kielen saa piilotettua
+  tallennetaan selaimeen (`paikallis.lang.v1`). Ilman sitä selain lähettää
+  kielensä toivejärjestyksessä (`/api/texts.php?lang=sv,en`), ja palvelin
+  valitsee niistä ensimmäisen käytössä olevan pääkielen mukaan (`en-GB` →
+  `en`), muuten suomen. Uusi käytössä oleva kieli tulee siis automaattisesti
+  niille, joiden selain on sillä kielellä. Kielen saa piilotettua
   asettamalla `ui_language`-taulussa sen `enabled`-arvoksi 0; jos käytössä on
   vain yksi kieli, kielivalintaa ei näytetä.
 - **Uusi kieli** lisätään riveinä, ilman koodimuutoksia: rivi `ui_language`-tauluun

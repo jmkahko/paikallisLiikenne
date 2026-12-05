@@ -53,6 +53,9 @@ Paikallisesti voi simuloida hostingia Dockerissa (`docker compose up`).
   `useText()`-hookilla: `t('ryhmä.avain', [arvo0, arvo1])`, jossa `{0}`, `{1}`
   korvataan arvoilla (luku, teksti tai React-elementti, esim. linkki).
   Puuttuva käännös → suomi; puuttuva avain → avain näkyy sellaisenaan.
+  Kieli: oma valinta (`localStorage`) → selaimen kielet (`navigator.languages`)
+  → suomi. Selain lähettää listan, palvelin valitsee ensimmäisen käytössä
+  olevan — käytössä olevia kieliä ei kovakoodata selaimeen.
   Ilman tietokantaa sovellus näyttää vain vikailmoituksen (`TextProvider`).
 - Ei TypeScriptiä. Ei testikirjastoa. Ei lintteriä konfiguroituna.
 
@@ -81,7 +84,7 @@ Riippuvuudet näkyvät `package.json`:ssa. Pidä riippuvuusmäärä minimissä �
 ├── public/
 │   └── api/
 │       ├── digitransit.php      # Tuotannon PHP-proxy
-│       ├── texts.php            # Käyttöliittymän tekstit MySQL:stä (GET ?lang=fi, ETag)
+│       ├── texts.php            # Käyttöliittymän tekstit MySQL:stä (GET ?lang=sv,en,fi → 1. käytössä oleva, ETag)
 │       ├── config-loader.php    # setting(): env-muuttuja tai config.php (yhteinen molemmille)
 │       ├── config.example.php   # Malli; käyttäjä luo config.php web-rootin yläpuolelle
 │       └── .htaccess            # Estää config.php:n, config-loaderin ja mallin latauksen (Apache 2.2 + 2.4)

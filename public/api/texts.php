@@ -4,14 +4,17 @@ declare(strict_types=1);           // Pakotetaan tiukat tyypit (int on int, stri
 /**
  * Käyttöliittymän tekstit MySQL-tietokannasta (issue #29).
  *
- * GET /api/texts.php?lang=fi palauttaa:
+ * GET /api/texts.php?lang=sv,en,fi palauttaa:
  *   {
  *     "lang": "fi", "locale": "fi-FI",
  *     "languages": [{"code": "fi", "name": "Suomi", "locale": "fi-FI"}],
  *     "texts": {"app.subtitle": "Reaaliaikaiset Nysse-lähdöt — valitse jopa {0} pysäkkiä.", …}
  *   }
- * Jos pyydetty kieli ei ole käytössä, palautetaan suomi. Jos valitulta
- * kieleltä puuttuu teksti, tilalle tulee suomenkielinen.
+ * lang on kielilista toivejärjestyksessä (issue #35): selain lähettää
+ * käyttäjän oman valinnan ja selaimen kielet. Listasta valitaan ensimmäinen
+ * käytössä oleva kieli (ui_language.enabled) pääkielen mukaan (en-GB → en).
+ * Jos mikään ei ole käytössä, palautetaan suomi. Jos valitulta kieleltä
+ * puuttuu teksti, tilalle tulee suomenkielinen.
  *
  * Tietokanta-asetukset (DB_HOST, DB_NAME, DB_USER, DB_PASSWORD) luetaan kuten
  * digitransit.php:ssä: env-muuttuja tai config.php (ks. config-loader.php).
@@ -24,6 +27,7 @@ declare(strict_types=1);           // Pakotetaan tiukat tyypit (int on int, stri
 header('Content-Type: application/json; charset=utf-8');
 
 const FALLBACK_LANG = 'fi';        // Varakieli: puuttuvat käännökset ja tuntematon kieli
+const MAX_REQUESTED_LANGS = 10;    // Kielilistasta tutkitaan enintään näin monta
 
 // Lähettää virhevastauksen ja lopettaa. Virhettä ei saa jäädä välimuistiin.
 function fail(int $status, string $message): void
@@ -88,13 +92,20 @@ try {
         fail(500, 'Tietokannassa ei ole yhtään käytössä olevaa kieltä (ui_language).');
     }
 
-    // Pyydetty kieli, jos se on käytössä — muuten varakieli tai ensimmäinen käytössä oleva
+    // Ensimmäinen pyydetyistä kielistä, joka on käytössä — muuten varakieli
+    // tai ensimmäinen käytössä oleva
     $requested = is_string($_GET['lang'] ?? null) ? $_GET['lang'] : '';
     $codes     = array_column($languages, 'code');
-    $lang      = in_array($requested, $codes, true)
-        ? $requested
-        : (in_array(FALLBACK_LANG, $codes, true) ? FALLBACK_LANG : $codes[0]);
-    $locale    = $languages[array_search($lang, $codes, true)]['locale'];
+    $lang      = null;
+    foreach (array_slice(explode(',', $requested), 0, MAX_REQUESTED_LANGS) as $tag) {
+        $code = strtolower(explode('-', trim($tag))[0]);   // Pääkieli: en-GB → en
+        if (in_array($code, $codes, true)) {
+            $lang = $code;
+            break;
+        }
+    }
+    $lang   ??= in_array(FALLBACK_LANG, $codes, true) ? FALLBACK_LANG : $codes[0];
+    $locale   = $languages[array_search($lang, $codes, true)]['locale'];
 
     // Kaikki avaimet: valitun kielen teksti tai sen puuttuessa varakielen teksti
     $stmt = $pdo->prepare(
