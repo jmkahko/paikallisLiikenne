@@ -63,7 +63,7 @@ Riippuvuudet näkyvät `package.json`:ssa. Pidä riippuvuusmäärä minimissä �
 
 ```
 .
-├── index.html               # Vite entry HTML
+├── index.html               # Vite entry HTML (+ tallennetun teeman asetus ennen piirtoa)
 ├── vite.config.js           # Vite-asetukset (portti 5173, dev-proxy)
 ├── package.json             # npm-skriptit & dependencies
 ├── .env.example             # Malli .env:stä (API_KEY, ALLOWED_ORIGIN, ENDPOINT)
@@ -100,6 +100,7 @@ Riippuvuudet näkyvät `package.json`:ssa. Pidä riippuvuusmäärä minimissä �
     │   ├── useDepartures.js     # Pollaa pysäkin lähtöjä, näkyvyystietoinen
     │   ├── useAlerts.js         # Pollaa häiriötiedotteita (60 s) valitulla kielellä, näkyvyystietoinen
     │   ├── useStopRoutes.js     # Hakee valittujen pysäkkien reitit (tiedotekohdistus)
+    │   ├── useTheme.js          # Teemavalinta (auto/vaalea/tumma), <html data-theme>, localStorage
     │   └── useTrip.js           # Pollaa vuoron reittiä ja pysäkkiaikoja (30 s), näkyvyystietoinen
     └── components/
         ├── StopSearch.jsx     # Pysäkkihaku (debounce 350 ms)
@@ -115,6 +116,7 @@ Riippuvuudet näkyvät `package.json`:ssa. Pidä riippuvuusmäärä minimissä �
         ├── StopCard.jsx       # Yhden pysäkin kortti + lähdöt
         ├── Alerts.jsx         # Häiriötiedotteet: avattava paneeli + "kaikki"-modaali
         ├── LanguageSwitch.jsx # Kielivalinta FI | EN otsikkorivillä (näkyy, kun käytössä on useampi kieli)
+        ├── ThemeSwitch.jsx    # Teemavalinta otsikkorivillä: laitteen mukaan | vaalea | tumma
         ├── PrivacyBanner.jsx  # Tietosuojailmoitus (localStorage-tieto)
         └── About.jsx          # About-modale (tiedot, lisenssi, vastuuvapautus)
 ```
@@ -209,8 +211,12 @@ ovat kaikki gitignoroituja.
   muuttujia takaisin. Ainoa muu ulkoinen palvelu, johon selain ottaa yhteyttä,
   on OpenStreetMapin laattapalvelin (mainittu tietosuojateksteissä).
 - 30 sekunnin polling-väli on oletus. Jos sitä muutetaan, päivitä myös README.
-- CSS-muuttujat määritellään `:root`:issa ja `prefers-color-scheme: light`
-  -mediakyselyssä — käytä niitä uusissa tyyleissä `--bg`, `--text`, jne.
+- CSS-muuttujat määritellään kolmessa lohkossa: tumma `:root`:issa, vaalea
+  sekä `:root[data-theme='light']`-lohkossa (käyttäjän valinta) että
+  `prefers-color-scheme: light` -mediakyselyn `:root:not([data-theme='dark'])`
+  -lohkossa (laitteen asetus). Vaaleat lohkot pidetään samoina. Käytä
+  muuttujia uusissa tyyleissä `--bg`, `--text`, jne. — älä kirjoita omia
+  `prefers-color-scheme`-kyselyitä, koska ne eivät huomioi käyttäjän valintaa.
 - Ei kirjastoja UI:hin (date-fns, lodash, MUI) ilman vahvaa perustelua.
 - Pidetään yhden komponentin tai hookin pituus alle ~200 riviä. Poikkeuksia
   ovat `src/styles.css` (kaikki tyylit yhdessä) ja `src/api/digitransit.js`
@@ -235,9 +241,9 @@ Tämä on tärkein osa: pidä nämä tiedostot synkassa.
 | Selainpuolen ENDPOINT muuttuu | `src/api/digitransit.js` (`ENDPOINT`-vakio), `vite.config.js`-proxy-polun avain ja PHP-tiedoston sijainti (`public/api/digitransit.php`) pysyvät synkassa. |
 | PHP-proxy lisää uusia kenttiä/headeria | Päivitä sekä `public/api/digitransit.php` **että** `vite.config.js`:n dev-proxy `headers`. |
 | Maksimi pysäkkimäärä muuttuu | `App.jsx` (`MAX_STOPS`), README, tämä taulukko |
-| `localStorage`-avaimen rikkova muutos | Nosta avaimen versionumeroa (esim. `paikallis.stops.v1` → `v2`). Avaimet: `paikallis.stops.v1` ja `paikallis.departureCount.v1` (`App.jsx`: `STORAGE_KEY`, `DEPARTURE_COUNT_KEY`), `paikallis.privacy.v1` (`PrivacyBanner.jsx`: `PRIVACY_KEY`), `paikallis.lang.v1` (`src/i18n/texts.jsx`: `LANG_KEY`, raakamerkkijono, tallennetaan vain käyttäjän valitessa kielen). Mainitse README:ssä. |
+| `localStorage`-avaimen rikkova muutos | Nosta avaimen versionumeroa (esim. `paikallis.stops.v1` → `v2`). Avaimet: `paikallis.stops.v1` ja `paikallis.departureCount.v1` (`App.jsx`: `STORAGE_KEY`, `DEPARTURE_COUNT_KEY`), `paikallis.privacy.v1` (`PrivacyBanner.jsx`: `PRIVACY_KEY`), `paikallis.lang.v1` (`src/i18n/texts.jsx`: `LANG_KEY`, raakamerkkijono, tallennetaan vain käyttäjän valitessa kielen), `paikallis.theme.v1` (`src/hooks/useTheme.js`: `THEME_KEY`, raakamerkkijono `light`/`dark`, tallennetaan vain käyttäjän valitessa teeman; sama avain myös `index.html`:n skriptissä). Mainitse README:ssä. |
 | Uusi npm-skripti `package.json`:iin | README:n komennot, tämän tiedoston "Yleiset komennot" |
-| Tyylimuutokset `:root`-muuttujiin | `src/styles.css` molemmat lohkot (tumma + light-media) |
+| Tyylimuutokset `:root`-muuttujiin | `src/styles.css` kaikki kolme lohkoa (tumma `:root`, vaalea `[data-theme='light']` + light-media) |
 | Uusi tai muuttuva käyttöliittymäteksti | `db/02-texts-fi.sql` (avain `ui_text_key` + teksti `ui_text`, `note` paikanpitimille), käännös `db/03-texts-en.sql`, koodissa `t('ryhmä.avain')`. Ei kovakoodattuja tekstejä. Web-hotellin kantaan ajo mainitaan julkaisussa. |
 | Tietokantaskeema muuttuu | `db/01-schema.sql` (`CREATE TABLE IF NOT EXISTS`), README "Julkaisu"-osio (miten olemassa olevaa kantaa päivitetään), `texts.php` |
 | Uusi tiedosto `public/api/`:in | `.htaccess`-suojaus tarvittaessa, README "Julkaisu"-osio jos käyttäjän pitää tehdä jotain palvelimella |

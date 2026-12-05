@@ -86,6 +86,11 @@ Käyttöliittymän tekstit haetaan sovelluksen omasta **MySQL-tietokannasta**.
   suomeksi). Pysäkkien ja linjojen nimet ovat samat kaikilla kielillä. Jos
   tietokanta ei vastaa, sovellus näyttää vikailmoituksen ja
   "Yritä uudelleen" -painikkeen.
+- **Tumma ja vaalea teema** — sovellus seuraa oletuksena laitteen tai
+  selaimen teemaa, myös kun asetus vaihtuu sivun ollessa auki. Otsikkorivin
+  teemavalinnasta voi valita vaalean tai tumman teeman itse; valinta
+  tallennetaan selaimeen ja säilyy sivulatausten välillä. "Laitteen mukaan"
+  palauttaa oletuksen. Karttakuvat ovat vaaleita molemmissa teemoissa.
 
 ## Pysäkkien lisääminen
 
@@ -105,7 +110,7 @@ sivulatausten yli.
 ## Tietosuoja ja tietoturva
 
 - **Selaimeen tallennetaan** vain pysäkkivalinnat, näytettävien lähtöjen
-  määrä, itse valittu kieli (vain jos kieli valitaan) ja tieto
+  määrä, itse valittu kieli ja teema (vain jos ne valitaan) ja tieto
   tietosuojailmoituksen kuittaamisesta (`localStorage`).
   Valintoja ei tallenneta palvelimelle. Evästeitä tai analytiikkaa ei käytetä.
 - **Pysäkki- ja aikataulutiedot** haetaan oman palvelimen PHP-proxyn kautta;
@@ -468,6 +473,12 @@ vikailmoitus "Palvelu ei ole juuri nyt käytettävissä" ja sen alla tarkempi sy
   vikailmoitus, joka näytetään suomeksi ja englanniksi, jos tietokanta ei
   vastaa. Devissä Vite ohjaa `/api/texts.php`:n Docker-containerille.
 - Tila pidetään `useState`/`useLocalStorage`-hookkien kanssa, ei reduxia.
+- **Teema**: tumma on `:root`-muuttujien oletus, vaalea tulee
+  `<html data-theme="light">`-valinnasta tai `prefers-color-scheme: light`
+  -mediakyselystä, jos käyttäjä ei ole valinnut teemaa. `index.html`:n pieni
+  skripti asettaa tallennetun teeman ennen sivun piirtämistä, joten väärä
+  teema ei välähdä. Oma valinta tallennetaan avaimella `paikallis.theme.v1`.
+  `<meta name="theme-color">` seuraa sivun taustaväriä.
 - Lähdöt päivitetään `setInterval`-ajastimella 30 s välein
   (`useDepartures`-hook; kartalla vain auki olevan pysäkki-ikkunan pysäkki),
   avoin vuoronäkymä 30 s välein (`useTrip`) ja
