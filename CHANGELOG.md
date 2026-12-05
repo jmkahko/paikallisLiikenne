@@ -21,6 +21,13 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
   `about.privacy.storage` on lisätty `db/02-texts-fi.sql`- ja
   `db/03-texts-en.sql`-tiedostoihin, jotka ajetaan web-hotellin kantaan
   uudelleen. ([#34])
+- Kieli valitaan selaimen kieliasetuksen mukaan, jos käyttäjä ei ole
+  valinnut kieltä: selaimen kielijärjestyksestä (`navigator.languages`)
+  valitaan ensimmäinen käytössä oleva kieli pääkielen mukaan (`en-GB` →
+  `en`), muuten suomi. Käyttäjän oma valinta voittaa selaimen kielen ja
+  säilyy sivulatausten välillä; tunnistettua kieltä ei tallenneta.
+  `api/texts.php` ottaa nyt `lang`-parametrissa kielilistan (esim.
+  `?lang=sv,en`). ([#35])
 - Kartalta valitun pysäkin seuraavat lähdöt: pysäkin ponnahdusikkunassa
   näkyvät nyt "Lisää pysäkki" -painikkeen lisäksi pysäkin seuraavat lähdöt
   (määrä "Näytettävät lähdöt" -valinnan mukaan). Lähdöt päivittyvät 30
@@ -35,8 +42,8 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
   ja puuttuva käännös näytetään suomeksi. Tekstit ryhmitellään näkymittäin, ja
   muuttuvat kohdat (luvut, linkit) merkitään `{0}`, `{1}`… Kaikki
   käyttöliittymän tekstit on siirretty tietokantaan. Kielinä ovat suomi ja
-  englanti: otsikkoriville tulee kielivalinta FI | EN (valittu lihavoituna);
-  oletuskieli on suomi ja oma valinta muistetaan. Kellonajat ja päivämäärät
+  englanti: otsikkoriville tulee kielivalinta FI | EN (valittu lihavoituna),
+  ja oma valinta muistetaan. Kellonajat ja päivämäärät
   muotoillaan valitun kielen mukaan, ja häiriötiedotteet sekä niiden
   lisätietolinkit haetaan Digitransitista valitulla kielellä. Jos tietokanta
   ei vastaa, sovellus näyttää vikailmoituksen ja "Yritä uudelleen"
@@ -187,3 +194,4 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
 [#28]: https://github.com/jmkahko/paikallisLiikenne/issues/28
 [#29]: https://github.com/jmkahko/paikallisLiikenne/issues/29
 [#34]: https://github.com/jmkahko/paikallisLiikenne/issues/34
+[#35]: https://github.com/jmkahko/paikallisLiikenne/issues/35

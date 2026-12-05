@@ -10,23 +10,33 @@
 //
 // TextProvider hakee tekstit ennen sovelluksen renderöintiä. Ilman tekstejä
 // sovellus ei toimi, joten epäonnistunut haku näyttää vikailmoituksen.
-// Kieli: käyttäjän valitsema (localStorage) tai oletuksena suomi. Palvelin
-// palauttaa suomen, jos kieli ei ole käytössä (ui_language.enabled).
+// Kieli: käyttäjän oma valinta (localStorage) → selaimen kielet →
+// suomi. Selain lähettää kielet toivejärjestyksessä, ja palvelin valitsee
+// niistä ensimmäisen käytössä olevan (ui_language.enabled), muuten suomen.
 import { createContext, Fragment, useContext, useEffect, useMemo, useState } from 'react'
 import { getTexts } from '../api/texts.js'
 
 const TextContext = createContext(null)
 const PLACEHOLDER_RE = /\{(\d+)\}/
 const LANG_KEY = 'paikallis.lang.v1' // tallennetaan vain, kun käyttäjä valitsee kielen
-const DEFAULT_LANG = 'fi'
 
-// Tallennettu valinta tai oletuskieli (selaimen kieliasetusta ei käytetä).
-function initialLang() {
+// Käyttäjän oma valinta tai null, jos kieltä ei ole valittu. Selaimen kieltä
+// ei tallenneta, joten sen muutos näkyy niille, jotka eivät ole valinneet.
+function storedLang() {
   try {
-    return window.localStorage.getItem(LANG_KEY) || DEFAULT_LANG
+    return window.localStorage.getItem(LANG_KEY)
   } catch {
-    return DEFAULT_LANG // localStorage estetty
+    return null // localStorage estetty → selaimen kieli tai suomi
   }
+}
+
+// Kielet toivejärjestyksessä pääkielen mukaan (en-GB → en), ilman toistoja:
+// oma valinta ja sen jälkeen selaimen kielet. Käytössä olevat kielet tietää
+// vain palvelin, joten kielilistaa ei kovakoodata tänne.
+function preferredLangs(chosen) {
+  const browser = navigator.languages?.length ? navigator.languages : [navigator.language]
+  const codes = [chosen, ...browser].filter(Boolean).map((tag) => tag.split('-')[0].toLowerCase())
+  return [...new Set(codes)]
 }
 
 /**
@@ -45,7 +55,7 @@ export function formatText(template, values = []) {
 }
 
 export function TextProvider({ children }) {
-  const [lang, setLang] = useState(initialLang)
+  const [chosenLang, setChosenLang] = useState(storedLang)
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
@@ -54,13 +64,13 @@ export function TextProvider({ children }) {
   useEffect(() => {
     const controller = new AbortController()
     setError(null)
-    getTexts(lang, { signal: controller.signal })
+    getTexts(preferredLangs(chosenLang), { signal: controller.signal })
       .then(setData)
       .catch((e) => {
         if (e.name !== 'AbortError') setError(e)
       })
     return () => controller.abort()
-  }, [lang, attempt])
+  }, [chosenLang, attempt])
 
   // <html lang> ja välilehden otsikko seuraavat tietokannasta tullutta kieltä.
   useEffect(() => {
@@ -79,7 +89,7 @@ export function TextProvider({ children }) {
       } catch {
         // ei tallennusta → valinta pätee tämän sivulatauksen ajan
       }
-      setLang(code)
+      setChosenLang(code)
     }
     return { t, lang: data.lang, locale: data.locale, languages: data.languages, setLang: chooseLang }
   }, [data])
