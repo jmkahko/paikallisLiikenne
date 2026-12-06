@@ -23,9 +23,11 @@ public/api/config.php
 *.log
 err.log
 
-# Dokumentaatio (ei tarvita imagessa)
+# Dokumentaatio, CI ja apuskriptit (ei tarvita imagessa)
 README.md
 CLAUDE.md
+.github
+scripts
 
 # Docker-tiedostot itse (eivät tarvita kontekstissa)
 Dockerfile

@@ -11,6 +11,17 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
 
 ## [Ei julkaistu]
 
+### Lisätty
+- CI-tarkistukset GitHub Actionsiin: jokainen PR ja mainiin tehty push
+  tarkistetaan automaattisesti. Tarkistukset: `npm ci` + `npm run build`
+  (JSX-virheet), `php -l` tiedostoille `public/api/*.php` (PHP 8.2), MySQL 8.4
+  -kanta, johon `db/0*.sql` ajetaan kahdesti (skeema toimii ja uudelleenajo
+  palauttaa käsin muutetut tekstit tiedostojen mukaisiksi, ääkköset
+  tallentuvat oikein), sekä tekstiavaimet: jokaisen koodissa käytetyn
+  `t('ryhmä.avain')`-avaimen pitää löytyä tiedostoista `db/02-texts-fi.sql` ja
+  `db/03-texts-en.sql`. Avaintarkistuksen voi ajaa myös itse:
+  `npm run check:texts`. ([#33])
+
 ### Muutettu
 - Ohjeet varoittavat nyt tietokannan salasanan erikoismerkeistä. Hallintapaneeli
   hyväksyy salasanan, mutta `config.php`:ssä `'`-merkki rikkoo koko tiedoston
@@ -205,6 +216,7 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
 [#27]: https://github.com/jmkahko/paikallisLiikenne/issues/27
 [#28]: https://github.com/jmkahko/paikallisLiikenne/issues/28
 [#29]: https://github.com/jmkahko/paikallisLiikenne/issues/29
+[#33]: https://github.com/jmkahko/paikallisLiikenne/issues/33
 [#34]: https://github.com/jmkahko/paikallisLiikenne/issues/34
 [#35]: https://github.com/jmkahko/paikallisLiikenne/issues/35
 [#40]: https://github.com/jmkahko/paikallisLiikenne/issues/40

@@ -58,6 +58,11 @@ Paikallisesti voi simuloida hostingia Dockerissa (`docker compose up`).
   olevan — käytössä olevia kieliä ei kovakoodata selaimeen.
   Ilman tietokantaa sovellus näyttää vain vikailmoituksen (`TextProvider`).
 - Ei TypeScriptiä. Ei testikirjastoa. Ei lintteriä konfiguroituna.
+- **CI: GitHub Actions** (`.github/workflows/ci.yml`) jokaiselle PR:lle ja
+  mainin pushille: `npm ci` + `npm run build`, `npm run check:texts`
+  (tekstiavaimet), `php -l public/api/*.php` (`php:8.2-cli`) ja `mysql:8.4`,
+  johon `db/0*.sql` ajetaan kahdesti (tiedosto voittaa, `enabled` säilyy,
+  ääkköset). Julkaisu web-hotelliin ei kuulu CI:hin.
 
 Riippuvuudet näkyvät `package.json`:ssa. Pidä riippuvuusmäärä minimissä —
 älä lisää kirjastoja ilman selkeää tarvetta.
@@ -74,6 +79,11 @@ Riippuvuudet näkyvät `package.json`:ssa. Pidä riippuvuusmäärä minimissä �
 ├── docker-compose.yml       # `docker compose up` käynnistys
 ├── .dockerignore            # node_modules, dist, .env, config.php pois imageen
 ├── .gitignore               # .env*, config.php (sekä juuressa että public/api/), dist
+├── .github/
+│   └── workflows/
+│       └── ci.yml           # CI: build, tekstiavaimet, php -l, MySQL 8.4 (db/0*.sql kahdesti)
+├── scripts/
+│   └── check-text-keys.mjs  # Koodin t('ryhmä.avain') löytyy db/02- ja 03-tiedostoista (npm run check:texts)
 ├── db/
 │   ├── 01-schema.sql        # Taulut ui_language, ui_text_key, ui_text (utf8mb4) + kielet fi/en
 │   ├── 02-texts-fi.sql      # Suomenkieliset tekstit + avainten selitteet; tiedosto voittaa (uudelleenajo päivittää kannan)
@@ -151,6 +161,7 @@ npm run dev        # dev-palvelin http://localhost:5173 (Vite-proxy hoitaa /api;
                    # tekstit Dockerista → `docker compose up -d` oltava käynnissä)
 npm run build      # tuotantokäännös → dist/ (sis. dist/api/digitransit.php)
 npm run preview    # esikatselu http://localhost:4173 — /api Vite-proxyn kautta, EI aja PHP:tä
+npm run check:texts  # koodin tekstiavaimet löytyvät db/02-texts-fi.sql:stä ja db/03-texts-en.sql:stä
 
 # Web-hotelli-simulaatio (Apache + PHP 8):
 docker compose up --build   # http://localhost:8080, phpMyAdmin http://localhost:8081
@@ -201,7 +212,11 @@ ovat kaikki gitignoroituja.
   vain linkkiteksti on kannassa. Ainoa poikkeus on `TextProvider`in
   vikailmoitus (fi + en), koska se näytetään juuri kun kanta ei vastaa.
   Lisää uudelle tekstille käännös myös `db/03-texts-en.sql`:ään (muuten
-  englanniksi näkyy suomi). Kellonajat ja päivämäärät muotoillaan
+  englanniksi näkyy suomi). `npm run check:texts` (ja CI) tunnistaa avaimen,
+  kun se on koodissa kokonaisena literaalina (`'ryhmä.avain'`, myös taulukossa
+  tai ehtolausekkeessa) tai etuliitteellisenä template-literaalina
+  `` t(`ryhmä.osa.${x}`) `` — älä rakenna avainta katenoimalla.
+  Kellonajat ja päivämäärät muotoillaan
   `useLanguage().locale`-arvolla — älä kovakoodaa `'fi-FI'`:tä. Tiedostot,
   jotka eivät ole komponentteja (esim. `tripLink.js`), saavat `t`:n ja
   `locale`n parametreina.
@@ -251,6 +266,8 @@ Tämä on tärkein osa: pidä nämä tiedostot synkassa.
 | Tietokantaskeema muuttuu | `db/01-schema.sql` (`CREATE TABLE IF NOT EXISTS`), README "Julkaisu"-osio (miten olemassa olevaa kantaa päivitetään), `texts.php` |
 | Uusi tiedosto `public/api/`:in | `.htaccess`-suojaus tarvittaessa, README "Julkaisu"-osio jos käyttäjän pitää tehdä jotain palvelimella |
 | Docker-imageen tarvittava lisätyökalu | `Dockerfile` (apt-get install) **ja** README "Web-hotelli-simulaatio (Docker)" -osio |
+| Node-, PHP- tai MySQL-version muutos (`Dockerfile`, `docker-compose.yml`) | Sama versio `.github/workflows/ci.yml`:ään (`node-version`, `php:X-cli`, `mysql:X`) |
+| CI-tarkistus lisätään tai muuttuu | `.github/workflows/ci.yml`, README "Tarkistukset (CI)" -taulukko, tämän tiedoston "Tekniikat"-kohta |
 
 ## Julkaisukäytäntö
 
@@ -316,7 +333,8 @@ Git-haarat poistetaan mergen jälkeen (squash-PR, `--delete-branch`).
   `/api/texts.php`:n `localhost:8080`:aan. Vanha, ennen tätä muutosta rakennettu
   container antaa 404 → `docker compose up --build`.
 - **Suluiden tasapaino**: ilman lintteriä JSX-virheet huomataan vasta
-  käännöksessä. Aja `npm run build` ennen committia.
+  käännöksessä. Aja `npm run build` ja `npm run check:texts` ennen committia
+  (CI ajaa molemmat PR:ssä, mutta paikallisesti virhe löytyy nopeammin).
 
 ## Tekijä
 
