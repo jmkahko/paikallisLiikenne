@@ -1,8 +1,9 @@
+import { useId } from 'react'
 import { useText } from '../i18n/texts.jsx'
 import { THEMES, useTheme } from '../hooks/useTheme.js'
 
-// Kuvakkeet piirretään tekstin värillä (currentColor), jotta valittu ja
-// valitsematon erottuvat samoin kuin kielivalinnassa.
+// Kuvakkeet piirretään tekstin värillä (currentColor), jotta ne seuraavat
+// valikon kohdan väriä (valittu / valitsematon).
 const ICONS = {
   auto: (
     <>
@@ -25,32 +26,34 @@ const ICONS = {
 }
 
 /**
- * Teemavalinta otsikkoriville (issue #34): laitteen mukaan | vaalea | tumma.
- * Valittu teema tallennetaan localStorageen (useTheme), "laitteen mukaan"
- * poistaa tallennetun valinnan.
+ * Teemavalinta valikossa: laitteen mukaan | vaalea |
+ * tumma, kuvake + teksti. Valittu teema tallennetaan localStorageen
+ * (useTheme), "laitteen mukaan" poistaa tallennetun valinnan.
  */
 export default function ThemeSwitch() {
   const t = useText()
   const [theme, setTheme] = useTheme()
+  const headingId = useId()
 
   return (
-    <div className="theme-switch" role="group" aria-label={t('app.theme')}>
+    <div className="header-menu__section" role="group" aria-labelledby={headingId}>
+      <p className="header-menu__heading" id={headingId}>
+        {t('app.theme')}
+      </p>
       {THEMES.map((value) => {
         const active = value === theme
-        const label = t(`app.theme.${value}`)
         return (
           <button
             key={value}
             type="button"
-            className={`theme-switch__btn${active ? ' theme-switch__btn--active' : ''}`}
+            className={`header-menu__item${active ? ' header-menu__item--active' : ''}`}
             aria-pressed={active}
-            aria-label={label}
-            title={label}
             onClick={() => setTheme(value)}
           >
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
               {ICONS[value]}
             </svg>
+            {t(`app.theme.${value}`)}
           </button>
         )
       })}

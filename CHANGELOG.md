@@ -6,7 +6,7 @@ Muoto perustuu [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 -käytäntöön ja projekti noudattaa [semanttista versiointia](https://semver.org/).
 
 Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunasta
-(ℹ️-nappi oikeassa yläkulmassa). Avoimet kehitysideat ja havainnot ovat
+(☰-valikko oikeassa yläkulmassa → Tietoja sovelluksesta). Avoimet kehitysideat ja havainnot ovat
 [GitHubin Issues-välilehdellä](https://github.com/jmkahko/paikallisLiikenne/issues).
 
 ## [Ei julkaistu]
@@ -23,6 +23,13 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
   `npm run check:texts`. ([#33])
 
 ### Muutettu
+- Teema, kieli ja Tietoja sovelluksesta on koottu otsikkorivin
+  ☰-valikkoon. Puhelimessa ne veivät aiemmin oman rivinsä otsikon alla, eikä
+  kuvakkeille (◐ ☀ ☾) ollut selitteitä kosketusnäytöllä. Valikossa jokainen
+  valinta näkyy tekstinä, valittu on merkitty ✓:llä, ja Haku/Kartta-välilehdet
+  nousevat ylemmäs. Valikko sulkeutuu Esc-näppäimellä, napauttamalla sen
+  ulkopuolelle tai kun fokus siirtyy pois. Tietosuojailmoitus neuvoo nyt
+  lisätiedot valikon kohdasta Tietoja sovelluksesta. ([#44])
 - Ohjeet varoittavat nyt tietokannan salasanan erikoismerkeistä. Hallintapaneeli
   hyväksyy salasanan, mutta `config.php`:ssä `'`-merkki rikkoo koko tiedoston
   (sivu näyttää pelkän `HTTP 500` -virheen) ja kenoviiva voi muuttaa
@@ -242,3 +249,4 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
 [#40]: https://github.com/jmkahko/paikallisLiikenne/issues/40
 [#42]: https://github.com/jmkahko/paikallisLiikenne/issues/42
 [#43]: https://github.com/jmkahko/paikallisLiikenne/issues/43
+[#44]: https://github.com/jmkahko/paikallisLiikenne/issues/44

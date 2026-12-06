@@ -1005,96 +1005,117 @@ a {
   gap: 1rem;
 }
 
-.app__about-btn {
-  background: transparent;
-  border: 2px solid var(--border);
-  border-radius: 50%;
-  width: 44px;
-  height: 44px;
-  font-size: 1.5rem;
-  cursor: pointer;
+/* ---- Otsikkorivin valikko (HeaderMenu): teema, kieli, Tietoja ---- */
+.header-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.header-menu__btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.7;
-  transition: all 0.15s;
-  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 2px solid var(--border);
+  border-radius: 50%;
   color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.15s;
 }
 
-.app__about-btn:hover {
-  opacity: 1;
+.header-menu__btn:hover,
+.header-menu__btn--open {
   background: var(--card);
   border-color: var(--accent);
   color: var(--accent);
 }
 
-.app__header-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+/* Leafletin kontrollit ovat z-index 1000:ssa ilman omaa pinoamiskontekstia,
+   joten auki oleva valikko nostetaan niiden yläpuolelle (myös Kartta-
+   välilehden päälle). Ei display-arvoa, jotta hidden-attribuutti piilottaa. */
+.header-menu__panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 1001;
+  width: min(17rem, calc(100vw - 1.5rem));
+  padding: 0.5rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
-/* Kielivalinta FI | EN, valittu lihavoituna (näkyy vain, kun tietokannassa
-   on useampi käytössä oleva kieli) */
-.lang-switch {
-  display: flex;
-  align-items: center;
-  height: 44px;
+.header-menu__section + .header-menu__section {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
 }
 
-.lang-switch__btn {
-  padding: 0.2rem 0.55rem;
-  background: transparent;
-  border: none;
-  color: var(--text-dim);
-  font: inherit;
-  font-size: 0.95rem;
+.header-menu__heading {
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
   letter-spacing: 0.04em;
-  cursor: pointer;
+  text-transform: uppercase;
+  color: var(--text-dim);
 }
 
-.lang-switch__btn + .lang-switch__btn {
-  border-left: 1px solid var(--border);
-}
-
-.lang-switch__btn:hover {
-  color: var(--text);
-}
-
-.lang-switch__btn--active {
-  color: var(--text);
-  font-weight: 700;
-}
-
-/* Teemavalinta laitteen mukaan | vaalea | tumma, kuvakkeina kuten kielivalinta */
-.theme-switch {
+.header-menu__item {
   display: flex;
   align-items: center;
-  height: 44px;
-}
-
-.theme-switch__btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
   background: transparent;
   border: none;
   border-radius: 8px;
-  color: var(--text-dim);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-.theme-switch__btn:hover {
-  color: var(--text);
+.header-menu__item svg {
+  flex-shrink: 0;
 }
 
-.theme-switch__btn--active {
-  color: var(--text);
+.header-menu__item:hover {
+  background: var(--card-2);
+}
+
+.header-menu__item--active,
+.header-menu__item--active:hover {
   background: var(--accent-soft);
+  font-weight: 600;
+}
+
+/* Valitun kohdan ✓. Ruudunlukija saa valinnan aria-pressedistä, joten
+   merkille annetaan tyhjä vaihtoehtoteksti (selain, joka ei tunne / ''-
+   muotoa, käyttää ensimmäistä riviä). */
+.header-menu__item--active::after {
+  content: '✓';
+  content: '✓' / '';
+  margin-left: auto;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Kielikoodi (FI, EN) kuvakkeen paikalla, jotta kielet asettuvat teemojen
+   kanssa samaan linjaan */
+.header-menu__code {
+  flex-shrink: 0;
+  width: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--text-dim);
 }
 
 /* ---- Pysäkkien valinta kartalta (StopMap, inline välilehti) ---- */
@@ -1522,13 +1543,6 @@ a {
   }
   .app__header h1 {
     font-size: 1.5rem;
-  }
-  .app__header-content {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .app__header-actions {
-    align-self: flex-start;
   }
   .stop-card__name {
     font-size: 1rem;

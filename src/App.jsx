@@ -6,8 +6,7 @@ import PrivacyBanner from './components/PrivacyBanner.jsx'
 import About from './components/About.jsx'
 import Alerts from './components/Alerts.jsx'
 import TripModal from './components/TripModal.jsx'
-import LanguageSwitch from './components/LanguageSwitch.jsx'
-import ThemeSwitch from './components/ThemeSwitch.jsx'
+import HeaderMenu from './components/HeaderMenu.jsx'
 import { parseTripLink, clearTripLink } from './components/tripLink.js'
 import { useLocalStorage } from './hooks/useLocalStorage.js'
 import { useAlerts } from './hooks/useAlerts.js'
@@ -81,18 +80,7 @@ export default function App() {
             </h1>
             <p className="app__subtitle">{t('app.subtitle', [MAX_STOPS])}</p>
           </div>
-          <div className="app__header-actions">
-            <ThemeSwitch />
-            <LanguageSwitch />
-            <button
-              className="app__about-btn"
-              onClick={() => setAboutOpen(true)}
-              aria-label={t('app.aboutButton')}
-              title={t('app.aboutButton')}
-            >
-              ℹ️
-            </button>
-          </div>
+          <HeaderMenu onAbout={() => setAboutOpen(true)} />
         </div>
       </header>
 
