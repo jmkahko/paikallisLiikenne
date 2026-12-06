@@ -72,15 +72,19 @@ Käyttöliittymän tekstit haetaan sovelluksen omasta **MySQL-tietokannasta**.
   sulkea ja valinta muistetaan. Kun ilmoituksen sisältö muuttuu (esim.
   selaimeen tallennetaan uutta tietoa), se näytetään uudelleen myös niille,
   jotka kuittasivat vanhan version.
+- **Valikko** — oikean yläkulman ☰-painike avaa valikon, jossa ovat teema,
+  kieli ja Tietoja sovelluksesta. Valinnat näkyvät teksteinä (valittu ✓:llä),
+  ja otsikkorivi pysyy yhtenä rivinä myös puhelimessa. Valikko sulkeutuu
+  Esc-näppäimellä tai napauttamalla sen ulkopuolelle.
 - **About-sivu** — modaali, jossa tiedot sovelluksesta, lisenssistä, Digitransitista
-  ja vastuuvapautus. Avataan ℹ️-napilla oikeassa yläkulmassa.
+  ja vastuuvapautus. Avataan valikon kohdasta "Tietoja sovelluksesta".
 - **Versiotieto** — About-ikkunassa näkyy käytössä oleva versio ja julkaisupäivä
   sekä linkki täyteen versiohistoriaan: [`CHANGELOG.md`](CHANGELOG.md).
 - **Tekstit tietokannassa ja kielet** — kaikki käyttöliittymän tekstit
   haetaan MySQL:stä, joten niitä voi muokata ilman uutta käännöstä ja kieliä
   voi lisätä ilman koodimuutoksia (ks. [Tekstit ja kielet](#tekstit-ja-kielet)).
-  Kielinä ovat suomi ja englanti: otsikkorivin kielivalinnasta **FI | EN**
-  (valittu kieli lihavoituna) voi vaihtaa kieltä. Ilman omaa valintaa kieli
+  Kielinä ovat suomi ja englanti: kieltä voi vaihtaa valikon kohdasta
+  **Kieli**. Ilman omaa valintaa kieli
   valitaan selaimen kieliasetuksen mukaan: selaimen kielijärjestyksestä
   ensimmäinen käytössä oleva kieli, muuten suomi (esim. ruotsi, englanti →
   englanti; pelkkä ruotsi → suomi). Oma valinta muistetaan ja voittaa
@@ -92,8 +96,8 @@ Käyttöliittymän tekstit haetaan sovelluksen omasta **MySQL-tietokannasta**.
   tietokanta ei vastaa, sovellus näyttää vikailmoituksen ja
   "Yritä uudelleen" -painikkeen.
 - **Tumma ja vaalea teema** — sovellus seuraa oletuksena laitteen tai
-  selaimen teemaa, myös kun asetus vaihtuu sivun ollessa auki. Otsikkorivin
-  teemavalinnasta voi valita vaalean tai tumman teeman itse; valinta
+  selaimen teemaa, myös kun asetus vaihtuu sivun ollessa auki. Valikon
+  kohdasta **Teema** voi valita vaalean tai tumman teeman itse; valinta
   tallennetaan selaimeen ja säilyy sivulatausten välillä. "Laitteen mukaan"
   palauttaa oletuksen. Karttakuvat ovat vaaleita molemmissa teemoissa.
 
@@ -457,8 +461,8 @@ seuraavalla sivulatauksella.
   tai linkeillä. Mitä kuhunkin tulee, kerrotaan `ui_text_key.note`-sarakkeessa.
   Linkkien osoitteet ovat koodissa, tietokannassa on vain linkin teksti.
 - **Kielet:** suomi (oletus, `db/02-texts-fi.sql`) ja englanti
-  (`db/03-texts-en.sql`). Kun käytössä on useampi kieli, otsikkoriville tulee
-  kielivalinta (kielikoodit vierekkäin, FI | EN). Käyttäjän oma valinta
+  (`db/03-texts-en.sql`). Kun käytössä on useampi kieli, valikkoon tulee
+  kielivalinta (kielikoodi ja nimi, esim. FI Suomi). Käyttäjän oma valinta
   tallennetaan selaimeen (`paikallis.lang.v1`). Ilman sitä selain lähettää
   kielensä toivejärjestyksessä (`/api/texts.php?lang=sv,en`), ja palvelin
   valitsee niistä ensimmäisen käytössä olevan pääkielen mukaan (`en-GB` →

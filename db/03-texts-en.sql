@@ -1,7 +1,7 @@
 -- Englanninkieliset käyttöliittymätekstit (issue #29).
 --
 -- Englanti on käytössä (01-schema.sql: ui_language.enabled = 1), ja käyttäjä
--- valitsee sen otsikkorivin FI | EN -valinnalla. Puuttuva käännös näytetään
+-- valitsee sen valikon kielivalinnasta. Puuttuva käännös näytetään
 -- suomeksi. Avaimet ja selitteet ovat tiedostossa
 -- 02-texts-fi.sql, joka ajetaan ennen tätä.
 --
@@ -30,6 +30,7 @@ INSERT INTO ui_text (lang, text_group, text_key, value) VALUES
   ('en', 'app', 'title',          'Paikallisliikenne — Nysse stops'),
   ('en', 'app', 'heading',        'Paikallisliikenne'),
   ('en', 'app', 'subtitle',       'Real-time Nysse departures — choose up to {0} stops.'),
+  ('en', 'app', 'menu',           'Menu'),
   ('en', 'app', 'aboutButton',    'About this app'),
   ('en', 'app', 'language',       'Language'),
   ('en', 'app', 'theme',          'Theme'),
@@ -147,11 +148,11 @@ ON DUPLICATE KEY UPDATE value = VALUES(value);
 
 INSERT INTO ui_text (lang, text_group, text_key, value) VALUES
   ('en', 'privacy', 'title',  'Privacy'),
-  ('en', 'privacy', 'text',   'This app stores your selected stops, the number of departures shown, the language and theme you choose yourself, and your acknowledgement of this notice in your browser''s local storage ({0}) so that they are kept between page loads. Your choices are not stored on the server. No cookies or analytics are used. When you open the map, map images are loaded from OpenStreetMap''s servers, which then see your IP address, browser details and the map area viewed. More information in the About window (ℹ️).'),
+  ('en', 'privacy', 'text',   'This app stores your selected stops, the number of departures shown, the language and theme you choose yourself, and your acknowledgement of this notice in your browser''s local storage ({0}) so that they are kept between page loads. Your choices are not stored on the server. No cookies or analytics are used. When you open the map, map images are loaded from OpenStreetMap''s servers, which then see your IP address, browser details and the map area viewed. More information under About this app in the menu (☰).'),
   ('en', 'privacy', 'accept', 'Got it')
 ON DUPLICATE KEY UPDATE value = VALUES(value);
 
--- --- about: Tietoja-ikkuna (ℹ️). Linkkien osoitteet ovat koodissa, täällä vain linkkitekstit. ---
+-- --- about: Tietoja-ikkuna (☰-valikko). Linkkien osoitteet ovat koodissa, täällä vain linkkitekstit. ---
 
 INSERT INTO ui_text (lang, text_group, text_key, value) VALUES
   ('en', 'about', 'title',                 'About this app'),

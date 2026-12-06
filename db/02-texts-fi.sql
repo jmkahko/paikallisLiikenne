@@ -49,12 +49,13 @@ INSERT INTO ui_text_key (text_group, text_key, note) VALUES
   ('app', 'title',          'Selaimen välilehden otsikko'),
   ('app', 'heading',        'Sivun pääotsikko; myös jakovalikon otsikko'),
   ('app', 'subtitle',       'Pääotsikon alla. {0} = pysäkkien enimmäismäärä'),
-  ('app', 'aboutButton',    'ℹ️-painikkeen tooltip ja ruudunlukijan nimi'),
-  ('app', 'language',       'Kielivalinnan tooltip ja ruudunlukijan nimi'),
-  ('app', 'theme',          'Teemavalinnan ryhmän ruudunlukijan nimi'),
-  ('app', 'theme.auto',     'Teemavalinta: seuraa laitteen asetusta (painikkeen tooltip ja ruudunlukijan nimi)'),
-  ('app', 'theme.light',    'Teemavalinta: vaalea (painikkeen tooltip ja ruudunlukijan nimi)'),
-  ('app', 'theme.dark',     'Teemavalinta: tumma (painikkeen tooltip ja ruudunlukijan nimi)'),
+  ('app', 'menu',           'Otsikkorivin ☰-valikkopainikkeen tooltip ja ruudunlukijan nimi'),
+  ('app', 'aboutButton',    'Valikon kohta, joka avaa Tietoja-ikkunan'),
+  ('app', 'language',       'Valikon kielivalinnan otsikko'),
+  ('app', 'theme',          'Valikon teemavalinnan otsikko'),
+  ('app', 'theme.auto',     'Valikon teemavalinta: seuraa laitteen asetusta'),
+  ('app', 'theme.light',    'Valikon teemavalinta: vaalea'),
+  ('app', 'theme.dark',     'Valikon teemavalinta: tumma'),
   ('app', 'addModeLabel',   'Ruudunlukijan nimi Haku/Kartta-välilehdille'),
   ('app', 'tab.search',     'Pysäkin lisäys: hakuvälilehti'),
   ('app', 'tab.map',        'Pysäkin lisäys: karttavälilehti'),
@@ -70,6 +71,7 @@ INSERT INTO ui_text (lang, text_group, text_key, value) VALUES
   ('fi', 'app', 'title',          'Paikallisliikenne — Nysse pysäkit'),
   ('fi', 'app', 'heading',        'Paikallisliikenne'),
   ('fi', 'app', 'subtitle',       'Reaaliaikaiset Nysse-lähdöt — valitse jopa {0} pysäkkiä.'),
+  ('fi', 'app', 'menu',           'Valikko'),
   ('fi', 'app', 'aboutButton',    'Tietoja sovelluksesta'),
   ('fi', 'app', 'language',       'Kieli'),
   ('fi', 'app', 'theme',          'Teema'),
@@ -279,11 +281,11 @@ ON DUPLICATE KEY UPDATE note = VALUES(note);
 
 INSERT INTO ui_text (lang, text_group, text_key, value) VALUES
   ('fi', 'privacy', 'title',  'Tietosuoja'),
-  ('fi', 'privacy', 'text',   'Tämä sovellus tallentaa valitsemasi pysäkit, näytettävien lähtöjen määrän, itse valitsemasi kielen ja teeman sekä tämän ilmoituksen kuittauksen selaimen paikalliseen tallennustilaan ({0}), jotta ne säilyvät sivulatausten välillä. Valintoja ei tallenneta palvelimelle. Evästeitä tai analytiikkaa ei käytetä. Kun avaat kartan, karttakuvat ladataan OpenStreetMapin palvelimelta, joka näkee tällöin IP-osoitteesi, selaimesi tiedot ja katsotun kartta-alueen. Lisätietoja Tietoja-ikkunassa (ℹ️).'),
+  ('fi', 'privacy', 'text',   'Tämä sovellus tallentaa valitsemasi pysäkit, näytettävien lähtöjen määrän, itse valitsemasi kielen ja teeman sekä tämän ilmoituksen kuittauksen selaimen paikalliseen tallennustilaan ({0}), jotta ne säilyvät sivulatausten välillä. Valintoja ei tallenneta palvelimelle. Evästeitä tai analytiikkaa ei käytetä. Kun avaat kartan, karttakuvat ladataan OpenStreetMapin palvelimelta, joka näkee tällöin IP-osoitteesi, selaimesi tiedot ja katsotun kartta-alueen. Lisätietoja valikon (☰) kohdassa Tietoja sovelluksesta.'),
   ('fi', 'privacy', 'accept', 'Selvä')
 ON DUPLICATE KEY UPDATE value = VALUES(value);
 
--- --- about: Tietoja-ikkuna (ℹ️). Linkkien osoitteet ovat koodissa, täällä vain linkkitekstit. ---
+-- --- about: Tietoja-ikkuna (☰-valikko). Linkkien osoitteet ovat koodissa, täällä vain linkkitekstit. ---
 
 INSERT INTO ui_text_key (text_group, text_key, note) VALUES
   ('about', 'title',                 'Ikkunan otsikko (versionumero perässä)'),

@@ -131,8 +131,9 @@ Riippuvuudet näkyvät `package.json`:ssa. Pidä riippuvuusmäärä minimissä �
         ├── mapShared.js       # Jaetut karttatyökalut (OSM-laatat, divIcon-ikonit)
         ├── StopCard.jsx       # Yhden pysäkin kortti + lähdöt
         ├── Alerts.jsx         # Häiriötiedotteet: avattava paneeli + "kaikki"-modaali
-        ├── LanguageSwitch.jsx # Kielivalinta FI | EN otsikkorivillä (näkyy, kun käytössä on useampi kieli)
-        ├── ThemeSwitch.jsx    # Teemavalinta otsikkorivillä: laitteen mukaan | vaalea | tumma
+        ├── HeaderMenu.jsx     # Otsikkorivin ☰-valikko: teema, kieli, Tietoja (Esc / ulkopuoli sulkee)
+        ├── LanguageSwitch.jsx # Valikon kielivalinta (FI Suomi, EN English; näkyy, kun käytössä on useampi kieli)
+        ├── ThemeSwitch.jsx    # Valikon teemavalinta: laitteen mukaan | vaalea | tumma
         ├── PrivacyBanner.jsx  # Tietosuojailmoitus; näytetään uudelleen, kun PRIVACY_NOTICE_VERSION nousee
         └── About.jsx          # About-modale (tiedot, lisenssi, vastuuvapautus)
 ```
