@@ -41,20 +41,31 @@ $apiKey        = setting('DIGITRANSIT_API_KEY', 'digitransit_api_key');
 $allowedOrigin = setting('ALLOWED_ORIGIN', 'allowed_origin');
 $endpoint      = setting('DIGITRANSIT_ENDPOINT', 'digitransit_endpoint');
 
-// --- VAIHE 1c: CORS — salli pyynnöt vain sallitusta osoitteesta -------------
+// --- VAIHE 1c: CORS — salli pyynnöt vain sallituista osoitteista ------------
 
 // Selaimen lähettämä Origin-header (esim. "http://localhost:8080")
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 
-// Jos ALLOWED_ORIGIN on määritelty, tarkistetaan että Origin täsmää
+// ALLOWED_ORIGIN voi sisältää useita osoitteita pilkulla erotettuina, esim.
+// "https://oma-domain.fi, https://www.oma-domain.fi", kun sivusto avautuu
+// sekä www-osoitteella että ilman. Välilyönnit ja loppukauttaviiva poistetaan,
+// ja osoite verrataan pienillä kirjaimilla (selain lähettää Originin niin).
+$allowedOrigins = array_map(
+    static fn(string $o): string => strtolower(rtrim(trim($o), '/')),
+    explode(',', $allowedOrigin)
+);
+
+// Jos ALLOWED_ORIGIN on määritelty, tarkistetaan että Origin on listalla
 if ($allowedOrigin !== '') {
-    if ($origin !== $allowedOrigin) {                   // Origin puuttuu tai ei täsmää
+    if ($origin === '' || !in_array($origin, $allowedOrigins, true)) { // Origin puuttuu tai ei täsmää
         http_response_code(403);                       // 403 = Forbidden (kielletty)
         echo json_encode(['errors' => [['message' => 'Kielletty: väärä origin.']]]);
         exit;
     }
-    // Kerrotaan selaimelle että tämä origin on sallittu (CORS-headerit)
-    header('Access-Control-Allow-Origin: ' . $allowedOrigin);
+    // Kerrotaan selaimelle että tämä origin on sallittu (CORS-headerit).
+    // Vastaus riippuu Origin-headerista, joten välimuistit eivät saa jakaa sitä.
+    header('Access-Control-Allow-Origin: ' . $origin);
+    header('Vary: Origin');
     header('Access-Control-Allow-Methods: POST, OPTIONS');
     header('Access-Control-Allow-Headers: Content-Type');
 }
