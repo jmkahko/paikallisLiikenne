@@ -204,6 +204,29 @@ toimii (tekstit Dockerin kautta), mutta **`digitransit.php`:tä ei ajeta**. Kun 
 (esim. `digitransit.php`:n muutokset tai origin-tarkistuksen), käytä
 [Dockeria](#web-hotelli-simulaatio-docker).
 
+### Tarkistukset (CI)
+
+GitHub Actions (`.github/workflows/ci.yml`) tarkistaa jokaisen PR:n ja mainiin
+tehdyn pushin. Repo on julkinen, joten ajot ovat maksuttomia.
+
+| Tarkistus | Mitä löytää |
+| --------- | ----------- |
+| `npm ci` + `npm run build` | JSX- ja import-virheet (lintteriä ei ole) |
+| `npm run check:texts` | Koodin `t('ryhmä.avain')`, jota ei löydy tiedostoista `db/02-texts-fi.sql` (avain + suomi) ja `db/03-texts-en.sql` (englanti) — sovelluksessa näkyisi avain tekstin sijaan |
+| `php -l public/api/*.php` | PHP-syntaksivirheet (PHP 8.2 kuten Dockerissa) |
+| MySQL 8.4, `db/0*.sql` kahdesti | Skeema- ja SQL-virheet, uudelleenajo (tiedosto voittaa käsin tehdyt muutokset, `enabled` säilyy) ja ääkköset (`SET NAMES utf8mb4`) |
+
+Tekstiavaimet voi tarkistaa myös itse ennen committia (ei tarvitse Dockeria):
+
+```bash
+npm run check:texts
+```
+
+Tarkistus löytää myös muuttujaan tai taulukkoon kirjoitetut avaimet (esim.
+`'alerts.severity.info'`). Dynaamisesta avaimesta, kuten
+`` t(`common.mode.${mode}`) ``, tarkistetaan, että etuliitteen jokaisella
+avaimella on suomi ja englanti. Julkaisu web-hotelliin ei kuulu CI:hin.
+
 ## Web-hotelli-simulaatio (Docker)
 
 Ennen julkaisua oikealle web-hotellille voit testata sovelluksen
@@ -433,7 +456,8 @@ seuraavalla sivulatauksella.
   `mysql --default-character-set=utf8mb4` tai aloita `SET NAMES utf8mb4;`.
 - **Kehittäjälle:** uusi teksti lisätään tiedostoon `db/02-texts-fi.sql`
   (`ui_text_key` + `ui_text`), käännös tiedostoon `db/03-texts-en.sql` ja
-  koodiin `t('ryhmä.avain')`. Kirjoitusvirhe
+  koodiin `t('ryhmä.avain')`; `npm run check:texts` (ja CI) kertoo, jos jokin
+  näistä puuttuu. Kirjoitusvirhe
   korjataan samaan riviin — erillisiä UPDATE-lauseita ei tarvita. Tiedostosta
   poistettu rivi jää kantaan haitattomana; sen voi poistaa `DELETE`-lauseella.
   Dockerin kantaan muutokset saa ajamalla tiedoston uudelleen tai nollaamalla
@@ -508,6 +532,10 @@ vikailmoitus "Palvelu ei ole juuri nyt käytettävissä" ja sen alla tarkempi sy
   `index.html`:ään, joten web-hotelliin ei tarvita uudelleenohjaussääntöjä.
 - **Docker**: `Dockerfile` (multi-stage: node-build → php-apache) ja
   `docker-compose.yml` (web + MySQL) simuloivat web-hotelli-ympäristöä.
+- **CI**: GitHub Actions ajaa buildin, tekstiavainten tarkistuksen
+  (`scripts/check-text-keys.mjs`, ei riippuvuuksia), `php -l`:n ja SQL-tiedostot
+  MySQL 8.4:ään samoilla Node-, PHP- ja MySQL-versioilla kuin Docker (ks.
+  [Tarkistukset (CI)](#tarkistukset-ci)).
 
 ## Tekijä
 

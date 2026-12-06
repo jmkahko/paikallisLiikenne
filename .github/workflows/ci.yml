@@ -1,0 +1,148 @@
+# CI-tarkistukset jokaiselle PR:lle ja mainiin tehdylle pushille (issue #33).
+#
+#   build     npm ci + npm run build (JSX-virheet, lintteriä ei ole) ja
+#             tekstiavaimet: koodin t('ryhmä.avain') löytyy db/02- ja 03-tiedostoista
+#   php       php -l tiedostoille public/api/*.php (sama PHP kuin Dockerfilessa)
+#   database  MySQL 8.4: db/0*.sql ajetaan kahdesti → skeema toimii, tiedostot
+#             voi ajaa uudelleen ja tiedosto voittaa käsin tehdyt muutokset
+#
+# Julkaisu web-hotelliin ei kuulu tähän (ks. issue #33).
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Uusi push samaan PR:ään peruu edellisen ajon. Mainin ajoja ei peruta.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build ja tekstiavaimet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20 # sama kuin Dockerfilen node:20-alpine
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # Ajetaan, vaikka build epäonnistuisi: molemmat virheet samalla kertaa.
+      - name: Tekstiavaimet (db/02-texts-fi.sql, db/03-texts-en.sql)
+        if: ${{ !cancelled() }}
+        run: npm run check:texts
+
+  php:
+    name: PHP-syntaksi
+    runs-on: ubuntu-latest
+    container: php:8.2-cli # sama PHP-versio kuin Dockerfilen php:8.2-apache
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: php -l public/api/*.php
+        run: |
+          status=0
+          for f in public/api/*.php; do
+            php -l "$f" || status=1
+          done
+          exit $status
+
+  database:
+    name: MySQL 8.4 (db/0*.sql kahdesti)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4 # sama kuin docker-compose.yml
+        env:
+          MYSQL_DATABASE: paikallis
+          MYSQL_USER: ci
+          MYSQL_PASSWORD: ci
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+        # Valmis vasta, kun alustuksen jälkeinen palvelin vastaa TCP:llä.
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      # Kantojen sisältö vertailua varten. ui_language puuttuu, koska
+      # uudelleenajo ei tarkoituksella muuta kielten käyttöönottoa (enabled).
+      DUMP: >-
+        SELECT 'key', text_group, text_key, IFNULL(note, 'NULL') FROM ui_text_key ORDER BY 2, 3;
+        SELECT 'text', lang, text_group, text_key, value FROM ui_text ORDER BY 2, 3, 4;
+    steps:
+      - uses: actions/checkout@v7
+
+      # sql < tiedosto: ajaa tiedoston kuten Dockerin alustus (mysql-asiakkaan
+      # oletusmerkistö, tiedoston oma SET NAMES utf8mb4 ratkaisee).
+      # query "SELECT …": kysely utf8mb4:nä, tulos ilman otsikoita.
+      - name: Valmistele sql- ja query-komennot
+        env:
+          DB_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin"
+          printf '#!/bin/sh\nexec docker exec -i -e MYSQL_PWD=ci %s mysql -uci "$@" paikallis\n' \
+            "$DB_CONTAINER" > "$bin/sql"
+          printf '#!/bin/sh\nexec sql --default-character-set=utf8mb4 --skip-column-names -e "$1"\n' > "$bin/query"
+          chmod +x "$bin/sql" "$bin/query"
+          echo "$bin" >> "$GITHUB_PATH"
+
+      - name: Ensimmäinen ajo (tyhjä kanta)
+        run: |
+          for f in db/0*.sql; do
+            echo "→ $f"
+            sql < "$f"
+          done
+          query "SELECT lang, COUNT(*) FROM ui_text GROUP BY lang ORDER BY lang"
+          query "$DUMP" > first.tsv
+
+      # Simuloi phpMyAdminilla tehtyjä muutoksia: tekstit ja selitteet muutettu,
+      # common-ryhmän tekstit poistettu ja englanti piilotettu.
+      - name: Muuta kantaa käsin
+        run: |
+          query "
+            UPDATE ui_text SET value = CONCAT(value, ' (käsin)');
+            UPDATE ui_text_key SET note = 'käsin';
+            DELETE FROM ui_text WHERE text_group = 'common';
+            UPDATE ui_language SET enabled = 0 WHERE code = 'en';"
+
+      - name: Toinen ajo (tiedosto voittaa)
+        run: |
+          for f in db/0*.sql; do
+            echo "→ $f"
+            sql < "$f"
+          done
+          query "$DUMP" > second.tsv
+          if ! diff -u first.tsv second.tsv; then
+            echo "::error::Uudelleenajo ei palauttanut tekstejä tiedostojen mukaisiksi (ks. diff yllä)."
+            exit 1
+          fi
+          if [ "$(query "SELECT enabled FROM ui_language WHERE code = 'en'")" != 0 ]; then
+            echo "::error::Uudelleenajo muutti kielen käyttöönottoa (ui_language.enabled)."
+            exit 1
+          fi
+          echo "Uudelleenajo palautti tekstit ja selitteet, kielten käyttöönotto säilyi."
+
+      - name: Ääkköset (utf8mb4, ei kahdesti koodattuja)
+        run: |
+          broken=$(query "SELECT COUNT(*) FROM ui_text WHERE value COLLATE utf8mb4_bin LIKE '%Ã%'")
+          umlauts=$(query "SELECT COUNT(*) FROM ui_text WHERE value COLLATE utf8mb4_bin LIKE '%ä%'")
+          echo "Kahdesti koodattuja: $broken, ä-kirjaimellisia: $umlauts"
+          if [ "$broken" != 0 ] || [ "$umlauts" = 0 ]; then
+            echo "::error::Ääkköset tallentuivat väärin. Alkaako jokainen db/*.sql rivillä SET NAMES utf8mb4; ?"
+            exit 1
+          fi
