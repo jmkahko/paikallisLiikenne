@@ -31,6 +31,18 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
   `HTTP 500`. Dockerin `.env.example` kertoo, että `$`- ja `#`-merkkejä
   sisältävä arvo laitetaan heittomerkkeihin. ([#40])
 
+### Korjattu
+- Pysäkkien haku ja lisääminen antoivat virheen `HTTP 403: Kielletty: väärä
+  origin.`, kun sivu avattiin eri osoitteella kuin `ALLOWED_ORIGIN`:iin oli
+  kirjoitettu (esim. ilman `www.`:tä). `ALLOWED_ORIGIN` (`config.php`:ssä
+  `allowed_origin`) hyväksyy nyt useita osoitteita pilkulla erotettuina, esim.
+  `https://oma-domain.fi,https://www.oma-domain.fi`. Välilyönnit,
+  loppukauttaviiva ja isot kirjaimet eivät enää kaada vertailua. Vanha yhden
+  osoitteen arvo toimii kuten ennenkin. Web-hotelliin päivitetään
+  `api/digitransit.php` ja lisätään puuttuva osoite asetukseen. README:n
+  Docker-osio neuvoo, miten tarkistuksen voi testata paikallisesti
+  (`localhost` ja `127.0.0.1` vastaavat www- ja ei-www-osoitetta). ([#42])
+
 ## [1.5.0] - 2026-12-05
 
 ### Lisätty
@@ -220,3 +232,4 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
 [#34]: https://github.com/jmkahko/paikallisLiikenne/issues/34
 [#35]: https://github.com/jmkahko/paikallisLiikenne/issues/35
 [#40]: https://github.com/jmkahko/paikallisLiikenne/issues/40
+[#42]: https://github.com/jmkahko/paikallisLiikenne/issues/42

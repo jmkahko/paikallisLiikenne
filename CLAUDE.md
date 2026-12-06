@@ -35,7 +35,10 @@ Paikallisesti voi simuloida hostingia Dockerissa (`docker compose up`).
   `/home/käyttäjä/config.php`, suositeltu) ja sitten omasta kansiostaan
   (`public_html/api/config.php`). Ympäristömuuttuja voittaa `config.php`:n.
 - **Origin-tarkistus**: PHP-proxy hyväksyy vain pyynnöt, joiden `Origin`-header
-  vastaa `ALLOWED_ORIGIN`-arvoa täsmälleen. Estää toisten sivustojen selain-JS:ää
+  on `ALLOWED_ORIGIN`-listalla (pilkulla erotettu, esim. osoite sekä ilman
+  `www.`:tä että sen kanssa; välilyönnit, loppukauttaviiva ja isot kirjaimet
+  siivotaan, muuten vertailu on tarkka). `Access-Control-Allow-Origin`
+  palauttaa täsmänneen originin + `Vary: Origin`. Estää toisten sivustojen selain-JS:ää
   käyttämästä proxya. **Ei ole pääsynhallinta**: selaimen ulkopuolelta (cURL)
   `Origin`-headerin voi väärentää. Tyhjä arvo kytkee tarkistuksen pois.
 - **localStorage** pysäkkivalintojen tallennukseen (`useLocalStorage`-hook).
@@ -177,7 +180,7 @@ ei selainbundleen). Vite-dev-palvelin lukee ne `loadEnv`:llä.
 | Muuttuja | Pakollinen | Kuvaus |
 | -------- | ---------- | ------ |
 | `DIGITRANSIT_API_KEY` | Kyllä | Digitransit-rajapinnan subscription key |
-| `ALLOWED_ORIGIN` | Tuotannossa kyllä | Sallittu origin (esim. `http://localhost:8080`). Tyhjä = tarkistus pois. Dev (Vite-proxy) ei käytä. |
+| `ALLOWED_ORIGIN` | Tuotannossa kyllä | Sallitut originit pilkulla erotettuina (esim. `http://localhost:8080` tai `https://oma-domain.fi,https://www.oma-domain.fi`). Tyhjä = tarkistus pois. Dev (Vite-proxy) ei käytä. |
 | `DIGITRANSIT_ENDPOINT` | Kyllä | GraphQL-endpointin URL (esim. `https://api.digitransit.fi/routing/v2/waltti/gtfs/v1/`). Devissä ilman tätä Vite ei luo proxya. |
 | `DB_HOST` | Kyllä (ei `.env`:ssä) | MySQL-palvelin. Dockerissa kiinteästi `db` (`docker-compose.yml`), web-hotellissa yleensä `localhost`. |
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Kyllä | Tekstitietokanta. Docker luo kannan ja käyttäjän näillä ensimmäisellä käynnistyksellä. Tuotannossa käyttäjälle riittää SELECT. |
@@ -313,6 +316,10 @@ Git-haarat poistetaan mergen jälkeen (squash-PR, `--delete-branch`).
   jäävät niissä testaamatta. Käytä `docker compose up --build` (8080) tai
   `php -S 0.0.0.0:8080 -t dist` (jälkimmäinen tarvitsee env-muuttujat tai
   repon juureen `config.php`:n, koska proxy etsii sen `dist/`:n yläpuolelta).
+  Origin-listan (www / ilman www:tä) voi testata Dockerissa osoitteilla
+  `localhost:8080` ja `127.0.0.1:8080`, jotka ovat selaimelle eri originit
+  (`ALLOWED_ORIGIN='http://localhost:8080, http://127.0.0.1:8080' docker compose up -d --build`,
+  ks. README:n Docker-osio).
 - **`config.php` ei git-repoon**: tarkista `.gitignore` ennen committia
   että `config.php` ei näy `git status`:ssa. Web-hotellissa se luodaan
   palvelimella web-rootin yläpuolelle (`/home/käyttäjä/config.php`).

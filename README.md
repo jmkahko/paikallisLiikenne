@@ -140,7 +140,8 @@ sivulatausten yli.
 - **API-avain pysyy palvelimella** — selaimessa ei ole avainta missään
   vaiheessa. PHP-proxy lisää avaimen ja välittää GraphQL-kutsut Digitransitiin.
 - **Origin-tarkistus** — proxy hyväksyy vain pyynnöt, joiden `Origin`-header
-  vastaa `ALLOWED_ORIGIN`-asetusta. Tämä estää muita sivustoja käyttämästä
+  on `ALLOWED_ORIGIN`-asetuksen osoitteissa (yksi tai useampi pilkulla
+  erotettuna). Tämä estää muita sivustoja käyttämästä
   proxyasi selaimesta (ja kuluttamasta API-kiintiötäsi). Huomaa, ettei
   tarkistus ole pääsynhallinta: selaimen ulkopuolelta (esim. cURL) `Origin`-
   headerin voi asettaa mielivaltaisesti. Jos `ALLOWED_ORIGIN` on tyhjä,
@@ -289,6 +290,22 @@ Kannan voi myös nollata kokonaan: `docker compose down -v` ja sitten
 Avain ei näy selaimessa, ei build-imagen kerroksissa, vaan ainoastaan
 runtime-ympäristössä. Sammutus: `Ctrl+C` tai `docker compose down`.
 
+**Origin-tarkistuksen testaus.** Web-hotellissa sama sivu aukeaa usein sekä
+`www.`-osoitteella että ilman, ja selaimelle ne ovat eri origineja. Dockerissa
+saman tilanteen saa osoitteilla `http://localhost:8080` ja
+`http://127.0.0.1:8080`. Anna `ALLOWED_ORIGIN` komentorivillä, niin `.env` ei
+muutu (komentorivin arvo voittaa `.env`:n):
+
+```bash
+ALLOWED_ORIGIN='http://localhost:8080, http://127.0.0.1:8080' docker compose up -d --build
+```
+
+Hae pysäkkiä molemmissa osoitteissa: haun pitää toimia. Jos jätät toisen
+osoitteen pois listasta, sillä osoitteella tulee virhe `HTTP 403: Kielletty:
+väärä origin.` Vastakokeeksi `http://[::1]:8080` ei ole listalla, joten sillä
+virheen pitää tulla aina. Pelkkä `docker compose up -d` palauttaa `.env`:n
+arvon.
+
 ## Julkaisu web-hotellille
 
 Sovelluksen kääntäminen tuottaa `dist/`-kansion, jonka sisältö ladataan
@@ -353,7 +370,7 @@ saatavilla selaimesta.
    return [
        'digitransit_api_key' => 'oma-avaimesi',
        'digitransit_endpoint' => 'https://api.digitransit.fi/routing/v2/waltti/gtfs/v1/',
-       'allowed_origin' => 'https://oma-domain.fi',
+       'allowed_origin' => 'https://oma-domain.fi,https://www.oma-domain.fi',
        'db_host' => 'localhost',
        'db_name' => 'tietokannan-nimi',
        'db_user' => 'kayttajatunnus',
@@ -380,15 +397,20 @@ saatavilla selaimesta.
    "Environment Variables"):
    - `DIGITRANSIT_API_KEY` = avain
    - `DIGITRANSIT_ENDPOINT` = GraphQL-rajapinnan URL
-   - `ALLOWED_ORIGIN` = sivustosi osoite, esim. `https://oma-domain.fi`
+   - `ALLOWED_ORIGIN` = sivustosi osoite tai osoitteet pilkulla erotettuina,
+     esim. `https://oma-domain.fi,https://www.oma-domain.fi`
    - `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` = tietokannan tiedot
 
    Jos molemmat on annettu, ympäristömuuttuja voittaa `config.php`:n arvon.
 
-   `allowed_origin` kirjoitetaan täsmälleen siinä muodossa kuin selain
-   sivuston osoitteen lähettää: protokolla mukaan (`https://`), ilman
-   kauttaviivaa loppuun, ja `www.` vain jos sivusto oikeasti avataan sen
-   kautta.
+   `allowed_origin` sisältää jokaisen osoitteen, jolla sivusto avataan:
+   protokolla mukaan (`https://`), ilman polkua (`/kansio/` ei kuulu
+   originiin). Selain pitää `www.`-osoitetta eri originina kuin osoitetta
+   ilman sitä, joten jos sivusto aukeaa molemmilla (kuten web-hotelleissa
+   yleensä), luettele molemmat pilkulla erotettuina. Muuten toisella
+   osoitteella pysäkkien haku antaa virheen `HTTP 403: Kielletty: väärä
+   origin.` Vaihtoehtoisesti ohjaa hostingin asetuksista toinen osoite
+   toiseen (esim. kaikki `www.`-osoitteeseen), jolloin yksi osoite riittää.
 
 5. **Tarkista, että suojaus toimii:**
 
@@ -473,7 +495,7 @@ vikailmoitus "Palvelu ei ole juuri nyt käytettävissä" ja sen alla tarkempi sy
 
 | Virhe | Todennäköinen syy |
 | ----- | ----------------- |
-| `HTTP 403: Kielletty: väärä origin.` | `ALLOWED_ORIGIN` ei täsmää sivun osoitteeseen. Vertailu on tarkka: `http`/`https`, `www.`, portti ja loppukauttaviiva vaikuttavat. Dockerissa arvon pitää olla `http://localhost:8080`. |
+| `HTTP 403: Kielletty: väärä origin.` | Sivun osoite ei ole `ALLOWED_ORIGIN`-listalla. `http`/`https`, `www.` ja portti vaikuttavat: jos virhe tulee vain toisella osoitteella (esim. ilman `www.`:tä), lisää se listaan pilkulla erotettuna, esim. `https://oma-domain.fi,https://www.oma-domain.fi`. Dockerissa arvon pitää olla `http://localhost:8080`. |
 | `HTTP 500: Palvelimelta puuttuu DIGITRANSIT_API_KEY` (tai `…_ENDPOINT`) | Ympäristömuuttujaa ei ole asetettu eikä `config.php`:tä löydy kummastakaan paikasta. Dockerissa: tarkista `.env` ja käynnistä container uudelleen (`docker compose up`). |
 | `HTTP 401` | Avain on väärä tai tilaus ei ole voimassa. Tarkista avain Digitransit-portaalista. |
 | Devissä `Unexpected token '<'` / `is not valid JSON` | `.env`:stä puuttuu `DIGITRANSIT_ENDPOINT`, jolloin Vite ei luo proxya ja palauttaa `digitransit.php`:n lähdekoodin JSONin sijaan. Käynnistä `npm run dev` uudelleen `.env`:n muokkauksen jälkeen. |
@@ -499,8 +521,8 @@ vikailmoitus "Palvelu ei ole juuri nyt käytettävissä" ja sen alla tarkempi sy
 - Selain kutsuu Digitransit-tietoja varten vain saman domainin
   `/api/digitransit.php`-proxya. PHP lisää `digitransit-subscription-key`-
   headerin ja välittää GraphQL-kutsun `DIGITRANSIT_ENDPOINT`-osoitteeseen.
-- Origin-tarkistus: `ALLOWED_ORIGIN` rajaa selainpyynnöt omalta sivustolta
-  tuleviin (ks. [Tietosuoja ja tietoturva](#tietosuoja-ja-tietoturva)).
+- Origin-tarkistus: `ALLOWED_ORIGIN` (yksi tai useampi osoite pilkulla
+  erotettuna) rajaa selainpyynnöt omalta sivustolta tuleviin (ks. [Tietosuoja ja tietoturva](#tietosuoja-ja-tietoturva)).
 - Asetukset (avain, endpoint, origin) ovat palvelimella joko
   ympäristömuuttujissa tai `config.php`:ssa. Proxy etsii `config.php`:n
   ensin web-rootin yläpuolelta ja sitten `api/`-kansiosta. `api/.htaccess`

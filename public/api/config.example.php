@@ -20,9 +20,10 @@
 return [
     'digitransit_api_key' => 'aseta-oikea-avain-tahan',
 
-    // Sallittu origin (CORS): sivustosi osoite täsmälleen siinä muodossa kuin
-    // selain sen lähettää — protokolla mukaan, ei kauttaviivaa loppuun.
-    // Esim. 'https://minunsivuni.fi'
+    // Sallittu origin (CORS): sivustosi osoite protokollan kanssa (https://).
+    // www-osoite on eri origin kuin osoite ilman www:tä — jos sivusto avautuu
+    // molemmilla, luettele molemmat pilkulla erotettuina.
+    // Esim. 'https://minunsivuni.fi,https://www.minunsivuni.fi'
     // Aseta aina tuotannossa. Tyhjä arvo kytkee origin-tarkistuksen pois.
     'allowed_origin' => '',
 
