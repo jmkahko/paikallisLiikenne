@@ -259,7 +259,7 @@ Tämä on tärkein osa: pidä nämä tiedostot synkassa.
 | Proxyyn uusi virheilmoitus tai asetus | README:n "Vianetsintä"-taulukko |
 | Uusi komponentti tai tiedosto | Tämän CLAUDE.md:n "Hakemistorakenne" |
 | About-sivu tai modal-sisältö muuttuu | Tekstit `about.*` (`db/02-texts-fi.sql`, `db/03-texts-en.sql`), rakenne ja linkit `src/components/About.jsx`, `src/styles.css` (modal-tyylit), README:n "Ominaisuudet" jos relevantti |
-| Uusi julkaisu / versionnosto | `CHANGELOG.md` (kanoninen muutosloki), `src/changelog.js` (`APP_VERSION` + `APP_RELEASE_DATE`), `package.json` `version`. Pidä versionumero samana kaikissa kolmessa ja luo vastaava git-tagi (`vX.Y`). |
+| Uusi julkaisu / versionnosto | `CHANGELOG.md` (kanoninen muutosloki), `src/changelog.js` (`APP_VERSION` + `APP_RELEASE_DATE`), `package.json` `version`. Pidä versionumero samana kaikissa kolmessa ja luo vastaava git-tagi (`vX.Y.Z`). |
 | Digitransit-päätepisteen URL muuttuu | `.env` (`DIGITRANSIT_ENDPOINT`), `config.example.php`. Ei kovakoodattu PHP:ssä, Vitessä tai docker-composessa. |
 | Selainpuolen ENDPOINT muuttuu | `src/api/digitransit.js` (`ENDPOINT`-vakio), `vite.config.js`-proxy-polun avain ja PHP-tiedoston sijainti (`public/api/digitransit.php`) pysyvät synkassa. |
 | PHP-proxy lisää uusia kenttiä/headeria | Päivitä sekä `public/api/digitransit.php` **että** `vite.config.js`:n dev-proxy `headers`. |
@@ -281,16 +281,34 @@ versiota jokaisesta yksittäisestä issuesta. Kerää valmiit muutokset
 `CHANGELOG.md`:n `[Ei julkaistu]`-osioon, ja kun kasassa on mielekäs kokonaisuus,
 nosta versio. Yksittäiset issuet voi mainita versiomerkinnän kohdalla
 (esim. `([#7])`), mutta ne eivät kukin ansaitse omaa julkaisuaan.
+Poikkeus: kiireellinen bugi- tai tietoturvakorjaus saa julkaista heti omana
+patch-versionaan.
+
+**Versionumero X.Y.Z** (semver sovellettuna; "rajapinta" on se, mihin
+ylläpitäjä ja käyttäjä luottavat):
+
+| Nosto | Milloin |
+| ----- | ------- |
+| **Major** X | Päivitys vaatii muutakin kuin tiedostojen kopioinnin ja `db/02`–`03`:n uudelleenajon, tai jokin vanha lakkaa toimimasta: asetus (`config.php`/env) poistuu tai muuttuu, uusi pakollinen palvelinkomponentti, skeemamuutos joka vaatii migraation, vanhat jakolinkit (`?trip=…`) tai `localStorage`-tiedot (pysäkit) eivät enää toimi. Esim. #15 (useampi paikkakunta), jos `tampere:`-tunnisteet muuttuvat. |
+| **Minor** Y | Uusia käyttäjälle näkyviä toimintoja tai uusia valinnaisia asetuksia; vanha toimii ennallaan. |
+| **Patch** Z | Pelkkiä korjauksia, ei uusia toimintoja. |
+
+Tagit ja GitHub Releaset ovat täydessä muodossa `vX.Y.Z` (versiosta 1.6.0
+alkaen; vanhat `v1.0`–`v1.5` jäävät ennalleen). Milestoneja ei käytetä:
+`[Ei julkaistu]` on seuraavan version sisältö.
 
 **Versionnoston vaiheet** (omassa `release-vX.Y.Z`-haarassa + PR, squash-merge):
 
 1. Siirrä `CHANGELOG.md`:n `[Ei julkaistu]` → `[X.Y.Z] - PVM` ja päivitä
-   compare-linkit. Jätä tyhjä `[Ei julkaistu]` tulevalle.
+   compare-linkit. Jätä tyhjä `[Ei julkaistu]` tulevalle. Kirjoita version
+   alkuun `### Päivittäminen`: mitä web-hotellissa tehdään (tiedostot,
+   `db/*.sql`:n ajo, `config.php`-muutokset) ja mikä ei muutu.
 2. Päivitä `src/changelog.js` (`APP_VERSION` + `APP_RELEASE_DATE`) ja
    `package.json` `version`.
-3. Mergen jälkeen: luo annotoitu git-tagi `vX.Y` mainiin ja pushaa se.
+3. Mergen jälkeen: luo annotoitu git-tagi `vX.Y.Z` mainiin ja pushaa se.
 4. Tee GitHub Release tagista:
-   `gh release create vX.Y --verify-tag --title "vX.Y.Z" --notes <CHANGELOG-osio>`.
+   `gh release create vX.Y.Z --verify-tag --title "vX.Y.Z" --notes <CHANGELOG-osio>`
+   (osion `[#N]`-linkkien määritelmät mukaan notesin loppuun).
 
 Git-haarat poistetaan mergen jälkeen (squash-PR, `--delete-branch`).
 
