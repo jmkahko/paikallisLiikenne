@@ -4,12 +4,33 @@ Kaikki projektin merkittävät muutokset dokumentoidaan tässä tiedostossa.
 
 Muoto perustuu [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 -käytäntöön ja projekti noudattaa [semanttista versiointia](https://semver.org/).
+Versionumerossa X.Y.Z **X** nousee, kun päivitys vaatii ylläpitäjältä muutakin
+kuin tiedostojen kopioinnin ja tekstien uudelleenajon tai kun jokin vanha
+lakkaa toimimasta (asetukset, jaetut linkit, selaimeen tallennetut pysäkit),
+**Y** uusista toiminnoista ja **Z** pelkistä korjauksista. Versiosta 1.6.0
+alkaen version alussa oleva *Päivittäminen*-kohta kertoo, mitä web-hotellissa
+pitää tehdä.
 
 Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunasta
 (☰-valikko oikeassa yläkulmassa → Tietoja sovelluksesta). Avoimet kehitysideat ja havainnot ovat
 [GitHubin Issues-välilehdellä](https://github.com/jmkahko/paikallisLiikenne/issues).
 
 ## [Ei julkaistu]
+
+## [1.6.0] - 2026-12-06
+
+### Päivittäminen
+- Käännä sovellus (`npm run build`) ja lataa `dist/`:n sisältö
+  `public_html`:iin `api/`-kansio mukaan lukien: `api/digitransit.php` on
+  muuttunut. ([#42])
+- Aja `db/02-texts-fi.sql` ja `db/03-texts-en.sql` kantaan uudelleen
+  (phpMyAdmin). Niissä on uusia ja muuttuneita tekstejä. ([#43], [#44], [#45])
+- Jos sivustolle pääsee sekä `www.`-osoitteella että ilman, lisää
+  `allowed_origin`-asetukseen molemmat pilkulla erotettuina, esim.
+  `https://oma-domain.fi,https://www.oma-domain.fi`. Vanha yhden osoitteen
+  arvo toimii sellaisenaan. ([#42])
+- Tietokannan rakenne (`db/01-schema.sql`) ja muut `config.php`:n asetukset
+  eivät muutu.
 
 ### Lisätty
 - CI-tarkistukset GitHub Actionsiin: jokainen PR ja mainiin tehty push
@@ -232,7 +253,8 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
 - Tietosuojailmoitus-banneri ja vaalea/tumma teema järjestelmäasetuksen mukaan.
 - Docker-pohjainen web-hotellisimulaatio (`docker compose up`).
 
-[Ei julkaistu]: https://github.com/jmkahko/paikallisLiikenne/compare/v1.5...HEAD
+[Ei julkaistu]: https://github.com/jmkahko/paikallisLiikenne/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/jmkahko/paikallisLiikenne/compare/v1.5...v1.6.0
 [1.5.0]: https://github.com/jmkahko/paikallisLiikenne/compare/v1.4...v1.5
 [1.4.0]: https://github.com/jmkahko/paikallisLiikenne/compare/v1.3...v1.4
 [1.3.0]: https://github.com/jmkahko/paikallisLiikenne/compare/v1.2...v1.3
