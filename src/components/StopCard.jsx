@@ -105,7 +105,7 @@ export default function StopCard({ stop, departureCount = 5, onRemove, onMove, i
       <TripModal
         tripId={activeTrip.tripId}
         date={activeTrip.date}
-        fromId={stop.gtfsId}
+        stopId={stop.gtfsId}
         routeShortName={activeTrip.routeShortName}
         headsign={activeTrip.headsign}
         mode={activeTrip.mode}

@@ -17,6 +17,26 @@ export function findLegIndexes(stops, fromId, toId) {
   return { fromIdx, toIdx }
 }
 
+// Aikataulurivin napautus jaettavaa matkaa valitessa (issue #45). Valitun
+// pysäkin napautus poistaa valinnan. Muuten pysäkki on nousupysäkki, jos
+// nousua ei ole valittu tai pysäkki on ennen sitä, ja jääpoispysäkki, jos se
+// on nousun jälkeen. Palauttaa uudet tunnisteet {fromId, toId}.
+export function selectLegStop(stops, idx, fromIdx, toIdx) {
+  const id = stops[idx].gtfsId
+  const fromId = fromIdx >= 0 ? stops[fromIdx].gtfsId : null
+  const toId = toIdx >= 0 ? stops[toIdx].gtfsId : null
+  if (idx === fromIdx) return { fromId: null, toId }
+  if (idx === toIdx) return { fromId, toId: null }
+  if (fromIdx < 0 || idx < fromIdx) return { fromId: id, toId: toIdx > idx ? toId : null }
+  return { fromId, toId: id }
+}
+
+// Mitä aikataulurivin napautus tekee (sama sääntö kuin selectLegStop).
+export function legStopAction(idx, fromIdx, toIdx) {
+  if (idx === fromIdx || idx === toIdx) return 'unselect'
+  return fromIdx < 0 || idx < fromIdx ? 'selectFrom' : 'selectTo'
+}
+
 // Lähin geometriapiste annettuun koordinaattiin (neliöetäisyys riittää).
 export function nearestIndex(geometry, lat, lon) {
   let best = 0

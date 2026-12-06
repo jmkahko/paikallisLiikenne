@@ -122,10 +122,10 @@ Riippuvuudet näkyvät `package.json`:ssa. Pidä riippuvuusmäärä minimissä �
         ├── StopSearch.jsx     # Pysäkkihaku (debounce 350 ms)
         ├── StopMap.jsx        # Pysäkkien valinta kartalta (Leaflet + OSM-laatat), ikkunassa seuraavat lähdöt
         ├── DepartureList.jsx  # Lähtörivit (linja, määränpää, min-laskuri), StopCard + StopMap
-        ├── TripModal.jsx      # Vuoronäkymä (aikataulurivi tai jaettu linkki → modaali): yhteenveto, Jaa, välilehdet
+        ├── TripModal.jsx      # Vuoronäkymä (aikataulurivi tai jaettu linkki → modaali): yhteenveto, välilehdet; selailu tai jaettava matka
         ├── TripMap.jsx        # Vuoron reittiviiva + pysäkit + arvioitu sijainti (Kartta-välilehti)
-        ├── TripTimetable.jsx  # Vuoron pysäkit ja ajat, jääpoispysäkin valinta (Aikataulu-välilehti)
-        ├── TripShare.jsx      # Jaa-painike: jakovalikko → leikepöytä → käsin kopioitava kenttä
+        ├── TripTimetable.jsx  # Vuoron pysäkit ja ajat (Aikataulu-välilehti); jaettaessa nousu- ja jääpoispysäkin valinta
+        ├── TripShare.jsx      # Jaa matka -painike; jaettaessa Jaa (jakovalikko → leikepöytä → käsin kopioitava kenttä) + Poista valinnat
         ├── tripLink.js        # Jaettavan vuorolinkin (?trip=&date=&from=&to=) muodostus, luku ja viestiteksti
         ├── tripProgress.js    # Vuoron arvioitu eteneminen pysäkkien aikatauluajoista (ei GPS) + aika-apurit
         ├── mapShared.js       # Jaetut karttatyökalut (OSM-laatat, divIcon-ikonit)

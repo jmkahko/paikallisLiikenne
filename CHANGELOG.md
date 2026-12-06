@@ -57,6 +57,17 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
   `PrivacyBanner.jsx`:ssä). Päivitetty `privacy.text` on
   `db/02-texts-fi.sql`- ja `db/03-texts-en.sql`-tiedostoissa, jotka ajetaan
   web-hotellin kantaan uudelleen. ([#43])
+- Vuoron aikataulun selaaminen ei enää merkitse pysäkkiä nousupysäkiksi.
+  Aiemmin pysäkki, jolta vuoronäkymä avattiin, näkyi aina "Nousu"-merkinnällä
+  ja tuli mukaan jaettavaan linkkiin, vaikka aikataulua vain selasi. Nyt
+  pysäkki on selaillessa vain korostettu (kartalla "Valitsemasi pysäkki"), ja
+  matkan jakaminen on oma toimintonsa: "Jaa matka" -painike siirtää
+  valitsemaan nousu- ja jääpoispysäkin Aikataulu-välilehdeltä (nousuksi
+  ehdotetaan pysäkkiä, jolta vuoro avattiin), "Jaa" jakaa linkin ja "Poista
+  valinnat" palaa selaamaan. Jaettu linkki, jossa pysäkit ovat, avautuu
+  suoraan merkintöineen. Uudet ja muuttuneet tekstit ovat
+  `db/02-texts-fi.sql`- ja `db/03-texts-en.sql`-tiedostoissa, jotka ajetaan
+  web-hotellin kantaan uudelleen. ([#45])
 
 ## [1.5.0] - 2026-12-05
 
@@ -250,3 +261,4 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
 [#42]: https://github.com/jmkahko/paikallisLiikenne/issues/42
 [#43]: https://github.com/jmkahko/paikallisLiikenne/issues/43
 [#44]: https://github.com/jmkahko/paikallisLiikenne/issues/44
+[#45]: https://github.com/jmkahko/paikallisLiikenne/issues/45

@@ -39,9 +39,11 @@ function buildArrows(geometry) {
 
 /**
  * Vuoron reittiviiva, pysäkit ja arvioitu sijainti kartalla (issue #9).
- * Tiedot ja eteneminen tulevat TripModalista; tämä vain piirtää.
+ * Tiedot ja eteneminen tulevat TripModalista; tämä vain piirtää. Korostettuna
+ * joko jaettavan matkan nousu- ja jääpoispysäkki tai selaillessa pysäkki,
+ * jolta vuoro avattiin (stopIdx, issue #45).
  */
-export default function TripMap({ geometry, stops, progress, mode, fromIdx, toIdx }) {
+export default function TripMap({ geometry, stops, progress, mode, fromIdx, toIdx, stopIdx }) {
   const t = useText()
   const { locale } = useLanguage()
 
@@ -57,7 +59,7 @@ export default function TripMap({ geometry, stops, progress, mode, fromIdx, toId
   const attribution = osmAttribution(t('common.osmContributors'))
 
   function stopIcon(s, idx) {
-    if (idx === fromIdx || idx === toIdx) return SELECTED_ICON
+    if (idx === fromIdx || idx === toIdx || idx === stopIdx) return SELECTED_ICON
     if (idx === 0) return ORIGIN_ICON
     if (idx === lastStop) return DEST_ICON
     return progress.passedIds.has(s.gtfsId) ? ICONS_PASSED[cls] : ICONS[cls]
@@ -65,6 +67,7 @@ export default function TripMap({ geometry, stops, progress, mode, fromIdx, toId
   function stopRole(idx) {
     if (idx === fromIdx) return t('trip.map.role.from')
     if (idx === toIdx) return t('trip.map.role.to')
+    if (idx === stopIdx) return t('trip.map.role.stop')
     if (idx === 0) return t('trip.map.role.origin')
     if (idx === lastStop) return t('trip.map.role.destination')
     return null

@@ -221,8 +221,10 @@ INSERT INTO ui_text_key (text_group, text_key, note) VALUES
   ('trip', 'map.role.to',          'Pysäkin ponnahdusikkuna'),
   ('trip', 'map.role.origin',      'Pysäkin ponnahdusikkuna (ensimmäinen pysäkki)'),
   ('trip', 'map.role.destination', 'Pysäkin ponnahdusikkuna (viimeinen pysäkki)'),
-  ('trip', 'timetable.hint',       'Aikataulu-välilehden ohje'),
-  ('trip', 'timetable.selectTo',   'Pysäkkirivin tooltip'),
+  ('trip', 'map.role.stop',        'Pysäkin ponnahdusikkuna selaillessa: pysäkki, jolta vuoro avattiin'),
+  ('trip', 'timetable.hint',       'Aikataulu-välilehden ohje matkaa jaettaessa'),
+  ('trip', 'timetable.selectFrom', 'Pysäkkirivin tooltip (ennen nousupysäkkiä)'),
+  ('trip', 'timetable.selectTo',   'Pysäkkirivin tooltip (nousupysäkin jälkeen)'),
   ('trip', 'timetable.unselect',   'Valitun pysäkkirivin tooltip'),
   ('trip', 'timetable.boarding',   'Merkki nousupysäkin rivillä'),
   ('trip', 'timetable.alighting',  'Merkki jääpoispysäkin rivillä'),
@@ -231,7 +233,11 @@ INSERT INTO ui_text_key (text_group, text_key, note) VALUES
   ('trip', 'share.copied',         'Ilmoitus kopioinnin jälkeen'),
   ('trip', 'share.manual',         'Käsin kopioitavan kentän otsikko'),
   ('trip', 'share.departure',      'Jaettu viesti. {0} = pysäkki, {1} = kellonaika'),
-  ('trip', 'share.arrival',        'Jaettu viesti. {0} = pysäkki, {1} = kellonaika')
+  ('trip', 'share.arrival',        'Jaettu viesti. {0} = pysäkki, {1} = kellonaika'),
+  ('trip', 'journey.start',        'Painike, josta siirrytään valitsemaan jaettava matka'),
+  ('trip', 'journey.startTitle',   'Jaa matka -painikkeen tooltip'),
+  ('trip', 'journey.clear',        'Painike, joka poistaa nousu- ja jääpoispysäkin ja palaa selaamaan'),
+  ('trip', 'journey.clearTitle',   'Poista valinnat -painikkeen tooltip')
 ON DUPLICATE KEY UPDATE note = VALUES(note);
 
 INSERT INTO ui_text (lang, text_group, text_key, value) VALUES
@@ -258,7 +264,9 @@ INSERT INTO ui_text (lang, text_group, text_key, value) VALUES
   ('fi', 'trip', 'map.role.to',          'Jääpoispysäkki'),
   ('fi', 'trip', 'map.role.origin',      'Lähtö'),
   ('fi', 'trip', 'map.role.destination', 'Määränpää'),
-  ('fi', 'trip', 'timetable.hint',       'Valitse pysäkki, jolla jäät pois — saapumisaika näkyy yllä ja pysäkki tulee mukaan jaettavaan linkkiin.'),
+  ('fi', 'trip', 'map.role.stop',        'Valitsemasi pysäkki'),
+  ('fi', 'trip', 'timetable.hint',       'Napauta pysäkkiä, jolta nouset, ja pysäkkiä, jolla jäät pois. Ajat näkyvät yllä, ja pysäkit tulevat mukaan jaettavaan linkkiin.'),
+  ('fi', 'trip', 'timetable.selectFrom', 'Nousen tällä pysäkillä'),
   ('fi', 'trip', 'timetable.selectTo',   'Jään pois tällä pysäkillä'),
   ('fi', 'trip', 'timetable.unselect',   'Poista valinta'),
   ('fi', 'trip', 'timetable.boarding',   'Nousu'),
@@ -268,7 +276,11 @@ INSERT INTO ui_text (lang, text_group, text_key, value) VALUES
   ('fi', 'trip', 'share.copied',         'Viesti ja linkki kopioitu leikepöydälle'),
   ('fi', 'trip', 'share.manual',         'Kopioi linkki:'),
   ('fi', 'trip', 'share.departure',      'lähtö {0} klo {1}'),
-  ('fi', 'trip', 'share.arrival',        'perillä {0} arviolta klo {1}')
+  ('fi', 'trip', 'share.arrival',        'perillä {0} arviolta klo {1}'),
+  ('fi', 'trip', 'journey.start',        'Jaa matka'),
+  ('fi', 'trip', 'journey.startTitle',   'Valitse pysäkit, joilla nouset ja jäät pois, ja jaa linkki tähän vuoroon'),
+  ('fi', 'trip', 'journey.clear',        'Poista valinnat'),
+  ('fi', 'trip', 'journey.clearTitle',   'Poista nousu- ja jääpoispysäkki ja palaa selaamaan aikataulua')
 ON DUPLICATE KEY UPDATE value = VALUES(value);
 
 -- --- privacy: Tietosuojailmoitus (sivun alareuna, kunnes kuitattu) ----------
