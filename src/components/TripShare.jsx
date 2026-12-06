@@ -3,11 +3,14 @@ import { shareTripLink } from './tripLink.js'
 import { useText } from '../i18n/texts.jsx'
 
 /**
- * Jaa-painike vuoronäkymään (issue #24). Jos jakovalikko tai leikepöytä ei
- * ole käytettävissä (esim. http-yhteys muualta kuin localhostista), linkki
+ * Matkan jakaminen vuoronäkymässä (issuet #24 ja #45). Selaillessa näkyy vain
+ * "Jaa matka" -painike, josta siirrytään valitsemaan nousu- ja
+ * jääpoispysäkki (active). Silloin "Jaa" jakaa linkin, ja "Poista valinnat"
+ * poistaa valinnat ja palaa selaamaan. Jos jakovalikko tai leikepöytä ei ole
+ * käytettävissä (esim. http-yhteys muualta kuin localhostista), linkki
  * näytetään tekstikentässä käsin kopioitavaksi.
  */
-export default function TripShare({ url, text }) {
+export default function TripShare({ active, onStart, onStop, url, text }) {
   const t = useText()
   const [status, setStatus] = useState(null) // null | 'copied' | 'manual'
 
@@ -23,8 +26,36 @@ export default function TripShare({ url, text }) {
     setStatus(result === 'copied' || result === 'manual' ? result : null)
   }
 
+  function handleStop() {
+    setStatus(null)
+    onStop()
+  }
+
+  if (!active) {
+    return (
+      <div className="trip-share">
+        <button
+          type="button"
+          className="trip-share__btn"
+          onClick={onStart}
+          title={t('trip.journey.startTitle')}
+        >
+          <span aria-hidden="true">🔗</span> {t('trip.journey.start')}
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div className="trip-share">
+      <button
+        type="button"
+        className="trip-share__btn trip-share__btn--secondary"
+        onClick={handleStop}
+        title={t('trip.journey.clearTitle')}
+      >
+        {t('trip.journey.clear')}
+      </button>
       <button
         type="button"
         className="trip-share__btn"

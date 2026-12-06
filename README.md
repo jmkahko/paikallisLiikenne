@@ -38,21 +38,27 @@ Käyttöliittymän tekstit haetaan sovelluksen omasta **MySQL-tietokannasta**.
 - **Vuoron reitti ja aikataulu** — klikkaamalla aikatauluriviä avautuu
   vuoronäkymä. "Kartta"-välilehdellä näkyy linjan reittiviiva, pysäkit,
   lähtö/määränpää ja ajosuunta, "Aikataulu"-välilehdellä vuoron kaikki pysäkit
-  saapumisaikoineen (reaaliaika ja viive, kun saatavilla). Oma pysäkki on
-  korostettu. Matkalla olevasta vuorosta näytetään myös **arvioitu sijainti**.
+  saapumisaikoineen (reaaliaika ja viive, kun saatavilla). Pysäkki, jolta
+  vuoron avasit, on korostettu — selaillessa sitä ei merkitä nousupysäkiksi.
+  Matkalla olevasta vuorosta näytetään myös **arvioitu sijainti**.
   Näkymä päivittyy 30 sekunnin välein. Huomaa: bussin tai raitiovaunun
   sijainti on **pelkkä arvio aikataulun perusteella** (miltä pysäkiltä vuoro
   on viimeksi lähtenyt ja milloin) — se **ei perustu GPS-paikannukseen**,
   eikä sitä tule käyttää luotettavana tietona bussin tai raitiovaunun
   todellisesta sijainnista.
-- **Vuoron jakaminen linkkinä** — vuoronäkymän "Jaa"-painike jakaa linkin
-  juuri tähän vuoroon (esim. "olen nyt raitiovaunussa" tai "tulen klo 13 bussilla").
-  Aikataulu-välilehdeltä voi valita pysäkin, jolla jää pois: yläreunaan tulee
-  arvioitu saapumisaika, ja pysäkki tulee mukaan linkkiin. Puhelimessa
+- **Matkan jakaminen linkkinä** — aikataulun selaaminen ja matkan
+  jakaminen ovat erillään: vasta vuoronäkymän "Jaa matka" -painike siirtää
+  valitsemaan nousu- ja jääpoispysäkin (esim. "olen nyt raitiovaunussa" tai
+  "tulen klo 13 bussilla"). Nousupysäkiksi ehdotetaan pysäkkiä, jolta vuoron
+  avasit. Aikataulu-välilehdellä pysäkkiä napauttamalla valitaan nousu ja
+  sen jälkeinen jääpoispysäkki: yläreunaan tulee arvioitu saapumisaika, ja
+  pysäkit tulevat mukaan linkkiin. "Jaa"-painike jakaa linkin juuri tähän
+  vuoroon, "Poista valinnat" palaa selaamaan. Puhelimessa
   käytetään järjestelmän jakovalikkoa, tietokoneella viesti ja linkki
   kopioidaan leikepöydälle. Ilman HTTPS-yhteyttä (paitsi `localhost`) linkki
-  näytetään tekstikenttänä kopioitavaksi. Linkki avaa vuoronäkymän suoraan,
-  myös käyttäjälle, jolla ei ole yhtään pysäkkiä valittuna. Linkki on
+  näytetään tekstikenttänä kopioitavaksi. Linkki avaa vuoronäkymän suoraan
+  jaetut pysäkit merkittyinä, myös käyttäjälle, jolla ei ole yhtään pysäkkiä
+  valittuna. Linkki on
   sidottu päivään: myöhemmin avattuna se näyttää, että vuoro on päättynyt.
 - Reaaliaikamerkki (vihreä piste) kun aikataulutieto on liikenteen GPS:stä.
 - Automaattinen päivitys 30 sekunnin välein. Manuaalinen päivitys napilla.

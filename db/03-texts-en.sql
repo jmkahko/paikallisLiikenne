@@ -131,7 +131,9 @@ INSERT INTO ui_text (lang, text_group, text_key, value) VALUES
   ('en', 'trip', 'map.role.to',          'Alighting stop'),
   ('en', 'trip', 'map.role.origin',      'Origin'),
   ('en', 'trip', 'map.role.destination', 'Destination'),
-  ('en', 'trip', 'timetable.hint',       'Choose the stop where you get off — the arrival time is shown above and the stop is included in the shared link.'),
+  ('en', 'trip', 'map.role.stop',        'Your selected stop'),
+  ('en', 'trip', 'timetable.hint',       'Tap the stop where you get on and the stop where you get off. The times are shown above, and the stops are included in the shared link.'),
+  ('en', 'trip', 'timetable.selectFrom', 'I get on at this stop'),
   ('en', 'trip', 'timetable.selectTo',   'I get off at this stop'),
   ('en', 'trip', 'timetable.unselect',   'Clear selection'),
   ('en', 'trip', 'timetable.boarding',   'On'),
@@ -141,7 +143,11 @@ INSERT INTO ui_text (lang, text_group, text_key, value) VALUES
   ('en', 'trip', 'share.copied',         'Message and link copied to clipboard'),
   ('en', 'trip', 'share.manual',         'Copy link:'),
   ('en', 'trip', 'share.departure',      'departs {0} at {1}'),
-  ('en', 'trip', 'share.arrival',        'arrives {0} at approx. {1}')
+  ('en', 'trip', 'share.arrival',        'arrives {0} at approx. {1}'),
+  ('en', 'trip', 'journey.start',        'Share journey'),
+  ('en', 'trip', 'journey.startTitle',   'Choose where you get on and off, and share a link to this trip'),
+  ('en', 'trip', 'journey.clear',        'Clear stops'),
+  ('en', 'trip', 'journey.clearTitle',   'Remove the boarding and alighting stops and go back to browsing the timetable')
 ON DUPLICATE KEY UPDATE value = VALUES(value);
 
 -- --- privacy: Tietosuojailmoitus (sivun alareuna, kunnes kuitattu) ----------

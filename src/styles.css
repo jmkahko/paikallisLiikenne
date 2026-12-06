@@ -1416,6 +1416,18 @@ a {
   filter: brightness(1.1);
 }
 
+.trip-share__btn--secondary {
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.trip-share__btn--secondary:hover {
+  filter: none;
+  background: var(--card-2);
+}
+
 .trip-share__status {
   font-size: 0.85rem;
   color: var(--text-dim);
@@ -1465,7 +1477,8 @@ a {
   border-top: 1px solid var(--border);
 }
 
-.trip-stop__btn {
+/* Selaillessa rivi on div, matkaa jaettaessa napautettava button. */
+.trip-stop__row {
   width: 100%;
   display: flex;
   align-items: center;
@@ -1477,18 +1490,17 @@ a {
   color: inherit;
   font: inherit;
   text-align: left;
+}
+
+button.trip-stop__row {
   cursor: pointer;
   transition: background 0.15s;
 }
 
-.trip-stop__btn:hover:not(:disabled),
-.trip-stop__btn:focus-visible {
+button.trip-stop__row:hover,
+button.trip-stop__row:focus-visible {
   background: var(--card-2);
   outline: none;
-}
-
-.trip-stop__btn:disabled {
-  cursor: default;
 }
 
 .trip-stop__time {
@@ -1533,7 +1545,7 @@ a {
   opacity: 0.5;
 }
 
-.trip-stop--leg .trip-stop__btn {
+.trip-stop--marked .trip-stop__row {
   background: var(--accent-soft);
 }
 

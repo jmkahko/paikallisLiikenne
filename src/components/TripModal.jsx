@@ -4,23 +4,32 @@ import TripMap from './TripMap.jsx'
 import TripTimetable from './TripTimetable.jsx'
 import TripShare from './TripShare.jsx'
 import { modeClass } from './mapShared.js'
-import { computeTripProgress, findLegIndexes, formatClock } from './tripProgress.js'
+import { computeTripProgress, findLegIndexes, formatClock, selectLegStop } from './tripProgress.js'
 import { buildTripLink, tripShareText } from './tripLink.js'
 import { useLanguage, useText } from '../i18n/texts.jsx'
 
+const NO_LEG = { fromIdx: -1, toIdx: -1 }
+
 /**
- * Yksittäisen vuoron näkymä (issuet #9 ja #24): yhteenveto (lähtö / perillä),
- * Jaa-painike sekä välilehdet "Kartta" ja "Aikataulu". Avataan pysäkkikortin
- * aikataulurivistä tai jaetusta linkistä (App.jsx). Linjan nimi, määränpää ja
- * kulkumuoto (bussi / raitiovaunu) otetaan haetusta vuorosta; propsit näkyvät
- * vain latauksen ajan.
+ * Yksittäisen vuoron näkymä (issuet #9, #24 ja #45): yhteenveto (lähtö /
+ * perillä), välilehdet "Kartta" ja "Aikataulu" sekä matkan jakaminen.
+ * Avataan pysäkkikortin tai kartan aikataulurivistä (stopId = pysäkki, jolta
+ * avattiin) tai jaetusta linkistä (fromId / toId = jaettu matka). Linjan nimi,
+ * määränpää ja kulkumuoto (bussi / raitiovaunu) otetaan haetusta vuorosta;
+ * propsit näkyvät vain latauksen ajan.
  *
- * @param {{tripId, date, fromId, toId, routeShortName, headsign, mode, onClose}} props
+ * Kaksi tilaa (issue #45): selailussa näkyy vuoron koko aikataulu, ja pysäkki,
+ * jolta vuoro avattiin, on vain korostettu. "Jaa matka" -painikkeesta (tai
+ * jaetusta linkistä, jossa pysäkit ovat) valitaan nousu- ja jääpoispysäkki,
+ * jotka tulevat mukaan jaettavaan linkkiin.
+ *
+ * @param {{tripId, date, stopId, fromId, toId, routeShortName, headsign, mode, onClose}} props
  */
 export default function TripModal({
   tripId,
   date,
-  fromId = null,
+  stopId = null,
+  fromId: initialFromId = null,
   toId: initialToId = null,
   routeShortName,
   headsign,
@@ -30,15 +39,18 @@ export default function TripModal({
   const t = useText()
   const { locale } = useLanguage()
   const { data, error, loaded } = useTrip(tripId, date)
-  const [toId, setToId] = useState(initialToId)
+  const [sharing, setSharing] = useState(Boolean(initialFromId || initialToId))
+  const [leg, setLeg] = useState({ fromId: initialFromId, toId: initialToId })
   const [tab, setTab] = useState('map') // 'map' | 'timetable'
 
   const now = Date.now()
   const stops = data?.stops || []
   const geometry = data?.geometry || []
   const progress = computeTripProgress(stops, geometry, now)
-  const { fromIdx, toIdx } = findLegIndexes(stops, fromId, toId)
-  const fromStop = fromIdx >= 0 ? stops[fromIdx] : null
+  const { fromIdx, toIdx } = sharing ? findLegIndexes(stops, leg.fromId, leg.toId) : NO_LEG
+  const stopIdx = !sharing && stopId ? stops.findIndex((s) => s.gtfsId === stopId) : -1
+  const departIdx = sharing ? fromIdx : stopIdx
+  const departStop = departIdx >= 0 ? stops[departIdx] : null
   const endStop = toIdx >= 0 ? stops[toIdx] : stops[stops.length - 1] || null
 
   const route = data?.routeShortName || routeShortName || '?'
@@ -49,18 +61,31 @@ export default function TripModal({
   const link = buildTripLink({
     tripId,
     date,
-    fromId: fromStop ? fromId : null,
-    toId: toIdx >= 0 ? toId : null
+    fromId: fromIdx >= 0 ? leg.fromId : null,
+    toId: toIdx >= 0 ? leg.toId : null
   })
   const shareText = tripShareText({
     routeShortName: route,
     headsign: title,
     mode: tripMode,
-    from: fromStop,
+    from: fromIdx >= 0 ? stops[fromIdx] : null,
     to: toIdx >= 0 ? endStop : null,
     t,
     locale
   })
+
+  // Jakaminen alkaa pysäkiltä, jolta vuoro avattiin; jääpoispysäkki
+  // valitaan Aikataulu-välilehdeltä.
+  function startSharing() {
+    setLeg({ fromId: stopId, toId: null })
+    setSharing(true)
+    setTab('timetable')
+  }
+
+  function stopSharing() {
+    setLeg({ fromId: null, toId: null })
+    setSharing(false)
+  }
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -87,11 +112,11 @@ export default function TripModal({
             <>
               <div className="trip-summary">
                 <div className="trip-summary__times">
-                  {fromStop?.departure && (
+                  {departStop?.departure && (
                     <span>
                       {t('trip.summary.departure', [
-                        <strong>{fromStop.name}</strong>,
-                        formatClock(fromStop.departure, locale)
+                        <strong>{departStop.name}</strong>,
+                        formatClock(departStop.departure, locale)
                       ])}
                     </span>
                   )}
@@ -104,27 +129,30 @@ export default function TripModal({
                     </span>
                   )}
                 </div>
-                <TripShare url={link} text={shareText} />
+                <TripShare
+                  active={sharing}
+                  onStart={startSharing}
+                  onStop={stopSharing}
+                  url={link}
+                  text={shareText}
+                />
               </div>
               <div className="controls__tabs trip-modal__tabs" role="tablist" aria-label={t('trip.tabsLabel')}>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === 'map'}
-                  className={`controls__tab${tab === 'map' ? ' controls__tab--active' : ''}`}
-                  onClick={() => setTab('map')}
-                >
-                  <span aria-hidden="true">🗺️</span> {t('trip.tab.map')}
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === 'timetable'}
-                  className={`controls__tab${tab === 'timetable' ? ' controls__tab--active' : ''}`}
-                  onClick={() => setTab('timetable')}
-                >
-                  <span aria-hidden="true">🕒</span> {t('trip.tab.timetable')}
-                </button>
+                {[
+                  ['map', '🗺️', t('trip.tab.map')],
+                  ['timetable', '🕒', t('trip.tab.timetable')]
+                ].map(([id, icon, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === id}
+                    className={`controls__tab${tab === id ? ' controls__tab--active' : ''}`}
+                    onClick={() => setTab(id)}
+                  >
+                    <span aria-hidden="true">{icon}</span> {label}
+                  </button>
+                ))}
               </div>
               {tab === 'map' ? (
                 <TripMap
@@ -134,14 +162,17 @@ export default function TripModal({
                   mode={tripMode}
                   fromIdx={fromIdx}
                   toIdx={toIdx}
+                  stopIdx={stopIdx}
                 />
               ) : (
                 <TripTimetable
                   stops={stops}
                   now={now}
+                  sharing={sharing}
                   fromIdx={fromIdx}
                   toIdx={toIdx}
-                  onSelectTo={setToId}
+                  stopIdx={stopIdx}
+                  onSelect={(idx) => setLeg(selectLegStop(stops, idx, fromIdx, toIdx))}
                 />
               )}
             </>

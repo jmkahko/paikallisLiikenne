@@ -69,7 +69,7 @@ function StopMarker({ stop, isOpen, data, error, added, isFull, onOpenChange, on
             <PopupDepartures
               data={data}
               error={error}
-              onSelectTrip={(trip) => onSelectTrip({ ...trip, fromId: stop.gtfsId })}
+              onSelectTrip={(trip) => onSelectTrip({ ...trip, stopId: stop.gtfsId })}
             />
           )}
           <button
