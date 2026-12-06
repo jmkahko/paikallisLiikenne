@@ -69,7 +69,9 @@ Käyttöliittymän tekstit haetaan sovelluksen omasta **MySQL-tietokannasta**.
 - **Tietosuojailmoitus** — kertoo ensimmäisellä kerralla, mitä sovellus
   tallentaa ja mihin se ottaa yhteyttä (ks.
   [Tietosuoja ja tietoturva](#tietosuoja-ja-tietoturva)). Ilmoituksen voi
-  sulkea ja valinta muistetaan.
+  sulkea ja valinta muistetaan. Kun ilmoituksen sisältö muuttuu (esim.
+  selaimeen tallennetaan uutta tietoa), se näytetään uudelleen myös niille,
+  jotka kuittasivat vanhan version.
 - **About-sivu** — modaali, jossa tiedot sovelluksesta, lisenssistä, Digitransitista
   ja vastuuvapautus. Avataan ℹ️-napilla oikeassa yläkulmassa.
 - **Versiotieto** — About-ikkunassa näkyy käytössä oleva versio ja julkaisupäivä
