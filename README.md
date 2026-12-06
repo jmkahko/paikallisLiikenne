@@ -207,7 +207,9 @@ toimii (tekstit Dockerin kautta), mutta **`digitransit.php`:tä ei ajeta**. Kun 
 ### Tarkistukset (CI)
 
 GitHub Actions (`.github/workflows/ci.yml`) tarkistaa jokaisen PR:n ja mainiin
-tehdyn pushin. Repo on julkinen, joten ajot ovat maksuttomia.
+tehdyn pushin. Repo on julkinen, joten ajot ovat maksuttomia. Ajot näkyvät
+Actions-välilehdellä nimellä **Tarkistukset**, PR:ssä Checks-osiossa ja
+commit-listassa ✓/✗-merkkinä.
 
 | Tarkistus | Mitä löytää |
 | --------- | ----------- |

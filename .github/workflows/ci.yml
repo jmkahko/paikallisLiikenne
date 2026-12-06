@@ -8,7 +8,8 @@
 #
 # Julkaisu web-hotelliin ei kuulu tähän (ks. issue #33).
 
-name: CI
+# Nimi näkyy Actions-välilehdellä ja PR:n tarkistuksissa (Tarkistukset / Build …).
+name: Tarkistukset
 
 on:
   pull_request:
