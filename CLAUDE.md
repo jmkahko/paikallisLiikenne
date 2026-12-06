@@ -133,7 +133,7 @@ Riippuvuudet näkyvät `package.json`:ssa. Pidä riippuvuusmäärä minimissä �
         ├── Alerts.jsx         # Häiriötiedotteet: avattava paneeli + "kaikki"-modaali
         ├── LanguageSwitch.jsx # Kielivalinta FI | EN otsikkorivillä (näkyy, kun käytössä on useampi kieli)
         ├── ThemeSwitch.jsx    # Teemavalinta otsikkorivillä: laitteen mukaan | vaalea | tumma
-        ├── PrivacyBanner.jsx  # Tietosuojailmoitus (localStorage-tieto)
+        ├── PrivacyBanner.jsx  # Tietosuojailmoitus; näytetään uudelleen, kun PRIVACY_NOTICE_VERSION nousee
         └── About.jsx          # About-modale (tiedot, lisenssi, vastuuvapautus)
 ```
 
@@ -253,7 +253,8 @@ Tämä on tärkein osa: pidä nämä tiedostot synkassa.
 | Uusi ympäristömuuttuja | `.env.example`, README:n "Asennus"- ja "Julkaisu"-osiot, `docker-compose.yml` (`environment:`), `Dockerfile` (jos lisättävä `PassEnv`). **Älä koskaan lisää avaimia `VITE_`-prefixillä** — paljastuu selaimeen. |
 | Uusi käyttäjälle näkyvä toiminto | README:n "Ominaisuudet"-lista; tarvittaessa "Pysäkkien lisääminen" |
 | Polling-välin tai näkyvyyslogiikan muutos | README:n "Ominaisuudet" + "Tekninen yhteenveto", teksti `about.data.source` (mainitsee 30 s) `db/02-texts-fi.sql`:ssä ja `db/03-texts-en.sql`:ssä |
-| Selain ottaa yhteyttä uuteen ulkoiseen palveluun (laatat, fontit, CDN…) | Tietosuojatekstit `privacy.text` ja `about.privacy.*` (`db/02-texts-fi.sql`, `db/03-texts-en.sql`) ja README:n "Tietosuoja ja tietoturva" |
+| Selain ottaa yhteyttä uuteen ulkoiseen palveluun (laatat, fontit, CDN…) | Tietosuojatekstit `privacy.text` ja `about.privacy.*` (`db/02-texts-fi.sql`, `db/03-texts-en.sql`), README:n "Tietosuoja ja tietoturva" ja nosta `PRIVACY_NOTICE_VERSION` (`PrivacyBanner.jsx`) |
+| Selaimeen tallennetaan uutta tietoa (uusi `localStorage`-avain) | Aloitussivun tietosuojailmoitus `privacy.text` **ja** `about.privacy.storage` (`db/02-texts-fi.sql`, `db/03-texts-en.sql`), README:n "Tietosuoja ja tietoturva", avainlista alla (`localStorage`-rivi) ja nosta `PRIVACY_NOTICE_VERSION` (`PrivacyBanner.jsx`), jotta ilmoitus näytetään uudelleen jo kuitanneille. |
 | Proxyyn uusi virheilmoitus tai asetus | README:n "Vianetsintä"-taulukko |
 | Uusi komponentti tai tiedosto | Tämän CLAUDE.md:n "Hakemistorakenne" |
 | About-sivu tai modal-sisältö muuttuu | Tekstit `about.*` (`db/02-texts-fi.sql`, `db/03-texts-en.sql`), rakenne ja linkit `src/components/About.jsx`, `src/styles.css` (modal-tyylit), README:n "Ominaisuudet" jos relevantti |
@@ -262,7 +263,7 @@ Tämä on tärkein osa: pidä nämä tiedostot synkassa.
 | Selainpuolen ENDPOINT muuttuu | `src/api/digitransit.js` (`ENDPOINT`-vakio), `vite.config.js`-proxy-polun avain ja PHP-tiedoston sijainti (`public/api/digitransit.php`) pysyvät synkassa. |
 | PHP-proxy lisää uusia kenttiä/headeria | Päivitä sekä `public/api/digitransit.php` **että** `vite.config.js`:n dev-proxy `headers`. |
 | Maksimi pysäkkimäärä muuttuu | `App.jsx` (`MAX_STOPS`), README, tämä taulukko |
-| `localStorage`-avaimen rikkova muutos | Nosta avaimen versionumeroa (esim. `paikallis.stops.v1` → `v2`). Avaimet: `paikallis.stops.v1` ja `paikallis.departureCount.v1` (`App.jsx`: `STORAGE_KEY`, `DEPARTURE_COUNT_KEY`), `paikallis.privacy.v1` (`PrivacyBanner.jsx`: `PRIVACY_KEY`), `paikallis.lang.v1` (`src/i18n/texts.jsx`: `LANG_KEY`, raakamerkkijono, tallennetaan vain käyttäjän valitessa kielen), `paikallis.theme.v1` (`src/hooks/useTheme.js`: `THEME_KEY`, raakamerkkijono `light`/`dark`, tallennetaan vain käyttäjän valitessa teeman; sama avain myös `index.html`:n skriptissä). Mainitse README:ssä. |
+| `localStorage`-avaimen rikkova muutos | Nosta avaimen versionumeroa (esim. `paikallis.stops.v1` → `v2`). Avaimet: `paikallis.stops.v1` ja `paikallis.departureCount.v1` (`App.jsx`: `STORAGE_KEY`, `DEPARTURE_COUNT_KEY`), `paikallis.privacy.v1` (`PrivacyBanner.jsx`: `PRIVACY_KEY`, arvona kuitatun ilmoituksen versio `PRIVACY_NOTICE_VERSION`), `paikallis.lang.v1` (`src/i18n/texts.jsx`: `LANG_KEY`, raakamerkkijono, tallennetaan vain käyttäjän valitessa kielen), `paikallis.theme.v1` (`src/hooks/useTheme.js`: `THEME_KEY`, raakamerkkijono `light`/`dark`, tallennetaan vain käyttäjän valitessa teeman; sama avain myös `index.html`:n skriptissä). Mainitse README:ssä. |
 | Uusi npm-skripti `package.json`:iin | README:n komennot, tämän tiedoston "Yleiset komennot" |
 | Tyylimuutokset `:root`-muuttujiin | `src/styles.css` kaikki kolme lohkoa (tumma `:root`, vaalea `[data-theme='light']` + light-media) |
 | Uusi tai muuttuva käyttöliittymäteksti | `db/02-texts-fi.sql` (avain `ui_text_key` + teksti `ui_text`, `note` paikanpitimille), käännös `db/03-texts-en.sql`, koodissa `t('ryhmä.avain')`. Ei kovakoodattuja tekstejä. Web-hotellin kantaan ajo mainitaan julkaisussa. |

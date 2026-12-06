@@ -273,13 +273,13 @@ ON DUPLICATE KEY UPDATE value = VALUES(value);
 
 INSERT INTO ui_text_key (text_group, text_key, note) VALUES
   ('privacy', 'title',  'Ilmoituksen otsikko'),
-  ('privacy', 'text',   'Ilmoituksen teksti. {0} = localStorage (koodimuotoilu)'),
+  ('privacy', 'text',   'Ilmoituksen teksti. {0} = localStorage (koodimuotoilu). Kerro kaikki selaimeen tallennettava (kuten about.privacy.storage). Muutoksen jälkeen nosta PrivacyBanner.jsx:n PRIVACY_NOTICE_VERSION.'),
   ('privacy', 'accept', 'Kuittauspainike')
 ON DUPLICATE KEY UPDATE note = VALUES(note);
 
 INSERT INTO ui_text (lang, text_group, text_key, value) VALUES
   ('fi', 'privacy', 'title',  'Tietosuoja'),
-  ('fi', 'privacy', 'text',   'Tämä sovellus tallentaa valitsemasi pysäkit selaimen paikalliseen tallennustilaan ({0}), jotta ne säilyvät sivulatausten välillä. Evästeitä tai analytiikkaa ei käytetä. Kun avaat kartan, karttakuvat ladataan OpenStreetMapin palvelimelta, joka näkee tällöin IP-osoitteesi, selaimesi tiedot ja katsotun kartta-alueen. Lisätietoja Tietoja-ikkunassa (ℹ️).'),
+  ('fi', 'privacy', 'text',   'Tämä sovellus tallentaa valitsemasi pysäkit, näytettävien lähtöjen määrän, itse valitsemasi kielen ja teeman sekä tämän ilmoituksen kuittauksen selaimen paikalliseen tallennustilaan ({0}), jotta ne säilyvät sivulatausten välillä. Valintoja ei tallenneta palvelimelle. Evästeitä tai analytiikkaa ei käytetä. Kun avaat kartan, karttakuvat ladataan OpenStreetMapin palvelimelta, joka näkee tällöin IP-osoitteesi, selaimesi tiedot ja katsotun kartta-alueen. Lisätietoja Tietoja-ikkunassa (ℹ️).'),
   ('fi', 'privacy', 'accept', 'Selvä')
 ON DUPLICATE KEY UPDATE value = VALUES(value);
 

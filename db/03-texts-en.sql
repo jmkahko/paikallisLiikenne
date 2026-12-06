@@ -147,7 +147,7 @@ ON DUPLICATE KEY UPDATE value = VALUES(value);
 
 INSERT INTO ui_text (lang, text_group, text_key, value) VALUES
   ('en', 'privacy', 'title',  'Privacy'),
-  ('en', 'privacy', 'text',   'This app stores your selected stops in your browser''s local storage ({0}) so that they are kept between page loads. No cookies or analytics are used. When you open the map, map images are loaded from OpenStreetMap''s servers, which then see your IP address, browser details and the map area viewed. More information in the About window (ℹ️).'),
+  ('en', 'privacy', 'text',   'This app stores your selected stops, the number of departures shown, the language and theme you choose yourself, and your acknowledgement of this notice in your browser''s local storage ({0}) so that they are kept between page loads. Your choices are not stored on the server. No cookies or analytics are used. When you open the map, map images are loaded from OpenStreetMap''s servers, which then see your IP address, browser details and the map area viewed. More information in the About window (ℹ️).'),
   ('en', 'privacy', 'accept', 'Got it')
 ON DUPLICATE KEY UPDATE value = VALUES(value);
 

@@ -42,6 +42,14 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
   `api/digitransit.php` ja lisätään puuttuva osoite asetukseen. README:n
   Docker-osio neuvoo, miten tarkistuksen voi testata paikallisesti
   (`localhost` ja `127.0.0.1` vastaavat www- ja ei-www-osoitetta). ([#42])
+- Aloitussivun tietosuojailmoitus kertoi vain pysäkkien tallentamisesta.
+  Nyt se kertoo kaikesta, mitä selaimeen tallennetaan: pysäkit, näytettävien
+  lähtöjen määrä, itse valittu kieli ja teema sekä ilmoituksen kuittaus.
+  Ilmoitus näytetään uudelleen myös vanhan version jo kuitanneille, ja
+  jatkossa aina, kun sen sisältö muuttuu (`PRIVACY_NOTICE_VERSION`
+  `PrivacyBanner.jsx`:ssä). Päivitetty `privacy.text` on
+  `db/02-texts-fi.sql`- ja `db/03-texts-en.sql`-tiedostoissa, jotka ajetaan
+  web-hotellin kantaan uudelleen. ([#43])
 
 ## [1.5.0] - 2026-12-05
 
@@ -233,3 +241,4 @@ Käyttäjälle näkyvä versiohistoria löytyy myös sovelluksen Tietoja-ikkunas
 [#35]: https://github.com/jmkahko/paikallisLiikenne/issues/35
 [#40]: https://github.com/jmkahko/paikallisLiikenne/issues/40
 [#42]: https://github.com/jmkahko/paikallisLiikenne/issues/42
+[#43]: https://github.com/jmkahko/paikallisLiikenne/issues/43
